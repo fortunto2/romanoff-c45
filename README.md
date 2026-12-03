@@ -1,5 +1,7 @@
 # Romanoff's constant: C₄₅ < 0.489481743486002
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24796676.svg)](https://doi.org/10.5281/zenodo.24796676)
+
 A certificate for an upper bound on [Romanoff's constant](https://teorth.github.io/optimizationproblems/constants/45a.html)
 (C₄₅ in Tao's optimization-constants repository): the upper density of
 
@@ -21,6 +23,7 @@ S = 0.48948174348600104752999373053459010942525432665839… (numerator and denom
 | 0.489440909905826 | Patankar, 59 primes |
 
 The 54-prime bound is in [Tao's table](https://teorth.github.io/optimizationproblems/constants/45a.html) as [S2026] since 1 Dec 2026 (PR #290, merged through #480). Patankar's later rows extend this prime set; the current best is his. How it was found: https://rustman.org/wiki/math-autoresearch-competitions/
+Cite as: R. Salavatov, *Romanoff's constant: certificate for C45 < 0.489481743486002*, Zenodo, doi:10.5281/zenodo.24796676 (all versions).
 
 ## Verify
 
