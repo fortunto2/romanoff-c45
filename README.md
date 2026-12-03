@@ -13,10 +13,14 @@ S = 0.48948174348600104752999373053459010942525432665839… (numerator and denom
 |---|---|
 | 0.490249407811155 | Griego, 36 primes |
 | 0.490180063290061 | Yoo, 38 primes |
-| 0.489596115074071 | Patankar, open PR [teorth/optimizationproblems#281](https://github.com/teorth/optimizationproblems/pull/281), 21-prime base |
+| 0.489596115074071 | Patankar, [#281](https://github.com/teorth/optimizationproblems/pull/281), 21-prime base |
 | 0.489520050199154 | this repository, 51 primes (`cert-51.json`) |
 | 0.489507858991149 | this repository, 52 primes (`cert-52.json`) |
 | **0.489481743486002** | this repository, 54 primes (`cert.json`) |
+| 0.489473818147233 | Patankar, 57 primes, built on this set |
+| 0.489440909905826 | Patankar, 59 primes |
+
+The 54-prime bound is in [Tao's table](https://teorth.github.io/optimizationproblems/constants/45a.html) as [S2026] since 1 Dec 2026 (PR #290, merged through #480). Patankar's later rows extend this prime set; the current best is his. How it was found: https://rustman.org/wiki/math-autoresearch-competitions/
 
 ## Verify
 
