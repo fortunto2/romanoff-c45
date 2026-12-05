@@ -1,4 +1,4 @@
-# Romanoff's constant: C₄₅ < 0.489481743486002
+# Romanoff's constant: C₄₅ < 0.489439341500339
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24796676.svg)](https://doi.org/10.5281/zenodo.24796676)
 
@@ -7,9 +7,9 @@ A certificate for an upper bound on [Romanoff's constant](https://teorth.github.
 
     A = {n odd : n = p + 2^k, p prime, k ≥ 0}
 
-satisfies **d̄(A) < 0.489481743486002**. The certified rational sum is
-S = 0.48948174348600104752999373053459010942525432665839… (numerator and denominator in
-`certs/c45-54/summary.json`).
+satisfies **d̄(A) < 0.489439341500339** (60 primes). The certified rational sum is
+S = 0.48943934150033801424898548473662841367116705104822… (numerator and denominator in
+`certs/c45-60/summary.json`).
 
 | bound | source |
 |---|---|
@@ -18,17 +18,26 @@ S = 0.48948174348600104752999373053459010942525432665839… (numerator and denom
 | 0.489596115074071 | Patankar, [#281](https://github.com/teorth/optimizationproblems/pull/281), 21-prime base |
 | 0.489520050199154 | this repository, 51 primes (`cert-51.json`) |
 | 0.489507858991149 | this repository, 52 primes (`cert-52.json`) |
-| **0.489481743486002** | this repository, 54 primes (`cert.json`) |
-| 0.489473818147233 | Patankar, 57 primes, built on this set |
+| 0.489481743486002 | this repository, 54 primes (`cert.json`) |
+| 0.489473818147233 | Patankar, 57 primes, built on the 54-prime set |
 | 0.489440909905826 | Patankar, 59 primes |
+| **0.489439341500339** | this repository, 60 primes (`cert-60.json`): Patankar's 59 + **2731** |
 
-The 54-prime bound is in [Tao's table](https://teorth.github.io/optimizationproblems/constants/45a.html) as [S2026] since 1 Dec 2026 (PR #290, merged through #480). Patankar's later rows extend this prime set; the current best is his. How it was found: https://rustman.org/wiki/math-autoresearch-competitions/
-Cite as: R. Salavatov, *Romanoff's constant: certificate for C45 < 0.489481743486002*, Zenodo, doi:10.5281/zenodo.24796676 (all versions).
+The 54-prime bound is in [Tao's table](https://teorth.github.io/optimizationproblems/constants/45a.html) as [S2026] since 1 Dec 2026 (PR #290, merged through #480). How it was found: https://rustman.org/wiki/math-autoresearch-competitions/
+Cite as: R. Salavatov, *Romanoff's constant: certificate for C45 < 0.489439341500339*, Zenodo, doi:10.5281/zenodo.24796676 (all versions).
+
+## The 60-prime set
+
+V. Patankar's 59-prime set ([P2026c](https://github.com/vidigoat/optimization-records/tree/eff83aa564d9cc74e98d6fbae308b877ad692a4a/tao/certificates/c45/v3): the 54 primes below plus 953, 1613, 2113, 331, 673) and the base prime **2731** (order 26: 2¹³ + 1 = 3 · 2731), which divides T₀ = 12252240, so T₀ and the group structure are unchanged; 2731 joins the group {8191, 53, 157, 1613} (L = 52). Base 35 primes, clusters as for 54 (25 primes). Gain over 59 primes: 1.568e-6.
+
+- Histogram: exact counts for ν₀ ≤ 1,528,068 (1,500,762 entries) and one aggregate line for the classes above, sha256 of the uncompressed text `faeb38402213e6d89d06a3fbc962f2192c0498075571697ab6530becd37fc046`.
+- Computed with the generator below in parts mode (`--parts DIR --part-chunk 10`: 22,073 chunk files of partial histograms, 1.16e14 (σ, β) pairs, 9.5 h on 128 threads), summed by `fold_parts.py` (exact 256-bit sums in 32-bit limbs, total checked to equal M₀ = ∏ base primes), and checked by `verify_cert.py` twice: on the generating machine and again on another from the downloaded `.gz` (`EXPECTED_OUTPUT-60.txt`).
+- Rebuild: `./dp_seed2 --threads N --parts parts --part-chunk 10 $(dp_args of cert-60.json) > /dev/null`, then `python3 fold_parts.py parts acc && python3 fold_parts.py parts acc --emit 1528068 M0 > seed_histogram.txt` (needs numpy; M0 = product of the base primes), then `python3 verify_cert.py cert-60.json seed_histogram.txt --self-test`.
 
 ## Verify
 
 ```bash
-./verify.sh --stored        # check the stored histograms (about 20 s)
+./verify.sh --stored        # check the stored histograms, 60 primes included (about 40 s)
 ./verify.sh cert-51.json    # rebuild the 51-prime histogram from the residue conditions, then check (~17 min)
 ./verify.sh                 # rebuild the 54-prime histogram, then check (~1 h with THREADS=2, ~4 GB)
 ```
@@ -36,6 +45,7 @@ Cite as: R. Salavatov, *Romanoff's constant: certificate for C45 < 0.48948174348
 A C++20 compiler and Python 3.10+ (standard library only). `EXPECTED_OUTPUT*.txt` are the verifier's outputs.
 The rebuilt histograms must hash to (sha256 of the uncompressed text):
 
+- 60 primes: 1,500,762 bins + 1 aggregate line, `faeb38402213e6d89d06a3fbc962f2192c0498075571697ab6530becd37fc046`
 - 54 primes: 1,434,945 bins + 1 aggregate line, `e011429b8f49cd362db1f8a3273fe5ceeff97d1067af1e97bfbbdf2bddfaf91c`
 - 52 primes: 592,715 entries, `3c89e3e0a5409e63ab73766a1dbdfbd5aca143a6d31145465797af2632f0dff9`
 - 51 primes: 56,798 entries, `67943dd51e6df1e671741f8ad72b22283899a8c976d93cd9549472a003857b6f`
@@ -106,9 +116,9 @@ rejected), and evaluates S with `Fraction`s.
 
 The inequality and the base/cluster certificate format are Sebastian Griego's
 ([c45-romanoff-certificate](https://github.com/sebastian-griego/c45-romanoff-certificate)); Andrew Yoo improved
-the prime set ([romanoff v3](https://github.com/andrew-yoo/romanoff/tree/v3)); V. Patankar's open PR
+the prime set ([romanoff v3](https://github.com/andrew-yoo/romanoff/tree/v3)); V. Patankar's
 [#281](https://github.com/teorth/optimizationproblems/pull/281) extended the base to 21 primes, which this base
-contains. The generator and verifier here were written independently of theirs.
+contains, and his 59-prime set (P2026c) is the 60-prime set without 2731. The generator and verifier here were written independently of theirs.
 
 Found and prepared with Claude (Anthropic) agents under Rustam Salavatov's direction (search, generator,
 verifier and text). The value is recomputed by the code in this repository; it has not been verified line by

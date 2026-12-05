@@ -1,23 +1,25 @@
 cff-version: 1.2.0
 message: "If you use this certificate or code, please cite it as below."
-title: "Romanoff's constant: certificate for C45 < 0.489481743486002"
+title: "Romanoff's constant: certificate for C45 < 0.489439341500339"
 abstract: >-
   An exact, independently checkable certificate that the upper density of the odd
   integers of the form p + 2^k (p prime, k >= 0), Romanoff's constant C45 in Tao's
-  optimization-constants table, is below 0.489481743486002. The bound uses Erdős'
-  covering-obstruction inequality over a set of 54 odd primes, split into a base of
-  29 primes whose residue histogram is computed exactly and 25 primes in clusters of
-  coprime odd multiplicative orders combined through the Chinese remainder theorem.
-  log 2 is replaced by a rational lower bound, so the certified sum is a rational
-  number. Includes the 51- and 52-prime certificates (0.489520050199154 and
-  0.489507858991149), a C++ generator and a standard-library Python verifier.
+  optimization-constants table, is below 0.489439341500339. The bound uses Erdős'
+  covering-obstruction inequality over a set of 60 odd primes (V. Patankar's 59-prime
+  set plus 2731), split into a base of 35 primes whose residue histogram is computed
+  exactly and 25 primes in clusters of coprime odd multiplicative orders combined
+  through the Chinese remainder theorem. log 2 is replaced by a rational lower bound,
+  so the certified sum is a rational number. Includes the earlier 51-, 52- and
+  54-prime certificates (0.489520050199154, 0.489507858991149, 0.489481743486002),
+  a C++ generator with a resumable parts mode, an exact part summer and a
+  standard-library Python verifier.
 type: software
 authors:
   - family-names: "Salavatov"
     given-names: "Rustam"
     orcid: "https://orcid.org/0009-0002-1620-1897"
     alias: "fortunto2"
-    affiliation: "SuperDuperAI"
+    affiliation: "SuperDuperAI Corp. (PBC), USA"
 keywords:
   - Romanoff's theorem
   - covering congruences
@@ -27,5 +29,5 @@ keywords:
 license: MIT
 repository-code: "https://github.com/fortunto2/romanoff-c45"
 url: "https://teorth.github.io/optimizationproblems/constants/45a.html"
-date-released: 2026-12-03
-version: 1.0.0
+date-released: 2026-12-05
+version: 1.1.0

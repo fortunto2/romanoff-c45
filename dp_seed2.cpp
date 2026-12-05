@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <cstdint>
@@ -53,6 +54,14 @@ static int GROUPS_G = 0;
 static bool HIER = false;
 static bool HIER2 = false;
 static std::string SIGMA_CACHE;
+// --parts DIR: hier2 pairing in chunks of PART_CHUNK weight classes; each chunk's partial result is
+// written to DIR/part<k>.bin (tmp + rename) and skipped on a rerun, so a stopped run loses only the
+// chunks in flight. --part-range a:b runs chunks [a, b) only (split over machines); the final merge
+// runs when every chunk file exists. --plan prints the exact work (pairs to enumerate) and exits.
+static std::string PARTS_DIR;
+static size_t PART_CHUNK = 1000;
+static long long PART_LO = 0, PART_HI = -1;
+static bool PLAN = false;
 static long long CUT = -1, CAP = 0;  // --hier: groups after '|' are A groups (orders prime to 3)  // >0: group-product mode over Z/GROUPS_G, groups separated by '/'
 
 static std::string u128s(u128 x) {
@@ -116,6 +125,59 @@ static std::string u256s(U256 x) {
     for (int i = int(parts.size()) - 2; i >= 0; --i) {
         std::string p = std::to_string(parts[i]);
         s += std::string(19 - p.size(), '0') + p;
+    }
+    return s;
+}
+
+// AI-NOTE: aggregate sum nu / sum nu^2 need 384 bits: with 33 base primes sum nu^2 above the cut is
+// ~2^259 and wrapped mod 2^256 (c45-58 moment-2 failure, off by exactly 8 * 2^256); 35 primes: m1 ~2^257.
+struct U384 {
+    uint64_t l[6] = {0, 0, 0, 0, 0, 0};
+    bool operator==(U384 const& o) const {
+        for (int i = 0; i < 6; ++i) if (l[i] != o.l[i]) return false;
+        return true;
+    }
+};
+static inline void add384(U384& a, U384 const& b) {
+    u128 c = 0;
+    for (int i = 0; i < 6; ++i) { c += (u128)a.l[i] + b.l[i]; a.l[i] = uint64_t(c); c >>= 64; }
+    if (c) throw std::runtime_error("U384 overflow");
+}
+static U384 mul384(U256 a, u128 b) {  // full product of a < 2^256 and b < 2^128
+    const uint64_t x[4] = {uint64_t(a.lo), uint64_t(a.lo >> 64), uint64_t(a.hi), uint64_t(a.hi >> 64)};
+    const uint64_t y[2] = {uint64_t(b), uint64_t(b >> 64)};
+    U384 r;
+    for (int j = 0; j < 2; ++j) {
+        u128 c = 0;
+        for (int i = 0; i < 4; ++i) {
+            c += (u128)x[i] * y[j] + r.l[i + j];
+            r.l[i + j] = uint64_t(c);
+            c >>= 64;
+        }
+        for (int k = 4 + j; c && k < 6; ++k) { c += r.l[k]; r.l[k] = uint64_t(c); c >>= 64; }
+    }
+    return r;
+}
+static std::string u384s(U384 x) {
+    uint64_t limb[6];
+    for (int i = 0; i < 6; ++i) limb[i] = x.l[i];
+    const uint64_t base = 10000000000000000000ull;
+    std::vector<uint64_t> parts;
+    auto zero = [&] { for (uint64_t v : limb) if (v) return false; return true; };
+    if (zero()) return "0";
+    while (!zero()) {
+        u128 rem = 0;
+        for (int i = 5; i >= 0; --i) {
+            u128 cur = (rem << 64) | limb[i];
+            limb[i] = uint64_t(cur / base);
+            rem = cur % base;
+        }
+        parts.push_back(uint64_t(rem));
+    }
+    std::string s = std::to_string(parts.back());
+    for (int i = int(parts.size()) - 2; i >= 0; --i) {
+        std::string q = std::to_string(parts[i]);
+        s += std::string(19 - q.size(), '0') + q;
     }
     return s;
 }
@@ -1044,7 +1106,8 @@ static bool sigma_load(std::string const& path, SigmaLaw& S, std::vector<int> co
 
 struct Out2 {
     std::vector<U256> bins;  // nu = 0..cap
-    U256 acnt, am1, am2;     // aggregate over pairs with nu > cut (count, sum nu, sum nu^2)
+    U256 acnt;               // aggregate over pairs with nu > cut: count (< M0 < 2^256),
+    U384 am1, am2;           // sum nu, sum nu^2 (can exceed 2^256)
     long long cut = -1, cap = 0, T = 0;
     U256 M;
     size_t enumerated = 0, pruned = 0;
@@ -1115,74 +1178,180 @@ static Out2 hier2_run(std::vector<std::vector<int>> const& Bg, std::vector<std::
     }
     if (trace) std::cerr << "pairing: " << S.key.size() << " sigma x " << classes.size() << " weight classes, cut "
                          << cut << ", cap " << cap << std::endl;
-    struct Acc { std::vector<U256> bins; U256 c, m1, m2; size_t en = 0, pr = 0; };
+    struct Acc { std::vector<U256> bins; U256 c; U384 m1, m2; size_t en = 0, pr = 0; };
     std::vector<Acc> acc(THREADS);
+    auto ecut_of = [&](std::array<uint32_t, 4> const& b) {
+        const uint32_t mn = std::min(std::min(b[0], b[1]), std::min(b[2], b[3]));
+        int ecut = EMAX + 1;
+        if (cut >= 0 && mn > 0) ecut = int(std::min<long long>(EMAX + 1, cut / mn + 1));
+        return ecut;
+    };
+    // exact work per class: sigma entries scanned (pairs enumerated) + one per element
+    std::vector<double> work(classes.size(), 0);
+    double wtot = 0;
+    for (size_t ci = 0; ci < classes.size(); ++ci) {
+        for (auto const& b : classes[ci].second) work[ci] += double(start[ecut_of(b)]) + 1;
+        wtot += work[ci];
+    }
+    const size_t nch = (classes.size() + PART_CHUNK - 1) / PART_CHUNK;
+    if (trace || PLAN) {
+        double mx = 0;
+        for (size_t k = 0; k < nch; ++k) {
+            double w = 0;
+            for (size_t ci = k * PART_CHUNK; ci < std::min(classes.size(), (k + 1) * PART_CHUNK); ++ci) w += work[ci];
+            mx = std::max(mx, w);
+        }
+        std::cerr << "plan: " << wtot << " pairs to enumerate in " << classes.size() << " classes, " << nch
+                  << " chunks of " << PART_CHUNK << ", heaviest chunk " << mx << std::endl;
+    }
+    if (PLAN && getenv("PLAN_OUT")) {  // per-chunk work, one line per chunk: for balanced --part-range splits
+        FILE* o = fopen(getenv("PLAN_OUT"), "w");
+        if (!o) throw std::runtime_error("cannot write PLAN_OUT");
+        for (size_t k = 0; k < nch; ++k) {
+            double w = 0;
+            for (size_t ci = k * PART_CHUNK; ci < std::min(classes.size(), (k + 1) * PART_CHUNK); ++ci) w += work[ci];
+            fprintf(o, "%.0f\n", w);
+        }
+        fclose(o);
+    }
+    if (PLAN) exit(0);
     std::atomic<size_t> next{0};
+    auto do_class = [&](size_t ci, Acc& A, std::vector<u128>& Q, long long& vlo, long long& vhi) {
+        uint32_t const* key = S.key.data();
+        u128 const* W = S.w.data();
+        const u128 wc = classes[ci].first;
+        long long lo = cap + 1, hi = -1;
+        for (auto const& b : classes[ci].second) {
+            const uint32_t mn = std::min(std::min(b[0], b[1]), std::min(b[2], b[3]));
+            int ecut = EMAX + 1;  // enumerate sigma with sum < ecut
+            if (cut >= 0 && mn > 0) ecut = int(std::min<long long>(EMAX + 1, cut / mn + 1));
+            const size_t iend = start[ecut];
+            // aggregate for the pruned suffix (sum >= ecut, so nu >= mn * ecut > cut)
+            if (iend < S.key.size()) {
+            U256 c = mul128(P0[ecut], wc), m1, m2;
+            for (int s = 0; s < h; ++s) add256(m1, mul128(P1[ecut][s], u128(b[s])));
+            int k = 0;
+            for (int s = 0; s < h; ++s)
+                for (int t = s; t < h; ++t) {
+                    const u128 f = u128(b[s]) * b[t] * (s == t ? 1 : 2);
+                    add256(m2, mul128(P2[ecut][k++], f));
+                }
+            add256(A.c, c);
+            add384(A.m1, mul384(m1, wc));
+            add384(A.m2, mul384(m2, wc));
+            A.pr += S.key.size() - iend;
+            }
+            A.en += iend;
+            const uint32_t b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
+            // enumerated pairs beyond cap: per-element sums, scaled by the class weight below
+            u128 oc = 0;
+            U256 o1, o2;
+            for (size_t i = 0; i < iend; ++i) {
+            const uint32_t k2 = key[i];
+            const uint64_t nu = uint64_t(k2 & 255) * b0 + uint64_t((k2 >> 8) & 255) * b1 +
+                                uint64_t((k2 >> 16) & 255) * b2 + uint64_t(k2 >> 24) * b3;
+            if ((long long)nu <= cap) {
+                Q[nu] += W[i];
+                lo = std::min<long long>(lo, nu);
+                hi = std::max<long long>(hi, nu);
+            } else {
+                oc += W[i];
+                U256 t = mul128(W[i], nu);  // W < 2^90, nu < 2^40
+                add256(o1, t);
+                add256(o2, mul_small(t, nu));
+            }
+            }
+            if (oc) {
+            add256(A.c, mul128(oc, wc));
+            add384(A.m1, mul384(o1, wc));
+            add384(A.m2, mul384(o2, wc));
+            }
+        }
+        vlo = std::min(vlo, std::max(0LL, lo)); vhi = std::max(vhi, hi);
+        for (long long v = std::max(0LL, lo); v <= hi; ++v)
+            if (Q[v]) { add256(A.bins[v], mul128(Q[v], wc)); Q[v] = 0; }
+    };
+    std::mutex mu;
+    double wdone = 0;
+    const auto t0 = std::chrono::steady_clock::now();
+    auto progress = [&](double w, std::string const& what) {
+        std::lock_guard<std::mutex> lk(mu);
+        wdone += w;
+        const double el = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+        std::cerr << what << " work " << 100.0 * wdone / wtot << "% elapsed " << long(el) << "s eta "
+                  << (wdone > 0 ? long(el * (wtot - wdone) / wdone) : -1) << "s" << std::endl;
+    };
+    auto part_path = [&](size_t k) { return PARTS_DIR + "/part" + std::to_string(k) + ".bin"; };
     auto worker = [&](int tid) {
         Acc& A = acc[tid];
         A.bins.assign(cap + 1, U256{});
         std::vector<u128> Q(cap + 1, 0);
-        uint32_t const* key = S.key.data();
-        u128 const* W = S.w.data();
-        for (size_t ci; (ci = next.fetch_add(1)) < classes.size();) {
-            if (trace && tid == 0 && ci % 500 == 0)
-                std::cerr << "class " << ci << "/" << classes.size() << std::endl;
-            const u128 wc = classes[ci].first;
-            long long lo = cap + 1, hi = -1;
-            for (auto const& b : classes[ci].second) {
-                const uint32_t mn = std::min(std::min(b[0], b[1]), std::min(b[2], b[3]));
-                int ecut = EMAX + 1;  // enumerate sigma with sum < ecut
-                if (cut >= 0 && mn > 0) ecut = int(std::min<long long>(EMAX + 1, cut / mn + 1));
-                const size_t iend = start[ecut];
-                // aggregate for the pruned suffix (sum >= ecut, so nu >= mn * ecut > cut)
-                if (iend < S.key.size()) {
-                    U256 c = mul128(P0[ecut], wc), m1, m2;
-                    for (int s = 0; s < h; ++s) add256(m1, mul128(P1[ecut][s], u128(b[s])));
-                    int k = 0;
-                    for (int s = 0; s < h; ++s)
-                        for (int t = s; t < h; ++t) {
-                            const u128 f = u128(b[s]) * b[t] * (s == t ? 1 : 2);
-                            add256(m2, mul128(P2[ecut][k++], f));
-                        }
-                    add256(A.c, c);
-                    add256(A.m1, mul_big(m1, wc));
-                    add256(A.m2, mul_big(m2, wc));
-                    A.pr += S.key.size() - iend;
-                }
-                A.en += iend;
-                const uint32_t b0 = b[0], b1 = b[1], b2 = b[2], b3 = b[3];
-                // enumerated pairs beyond cap: per-element sums, scaled by the class weight below
-                u128 oc = 0;
-                U256 o1, o2;
-                for (size_t i = 0; i < iend; ++i) {
-                    const uint32_t k2 = key[i];
-                    const uint64_t nu = uint64_t(k2 & 255) * b0 + uint64_t((k2 >> 8) & 255) * b1 +
-                                        uint64_t((k2 >> 16) & 255) * b2 + uint64_t(k2 >> 24) * b3;
-                    if ((long long)nu <= cap) {
-                        Q[nu] += W[i];
-                        lo = std::min<long long>(lo, nu);
-                        hi = std::max<long long>(hi, nu);
-                    } else {
-                        oc += W[i];
-                        U256 t = mul128(W[i], nu);  // W < 2^90, nu < 2^40
-                        add256(o1, t);
-                        add256(o2, mul_small(t, nu));
-                    }
-                }
-                if (oc) {
-                    add256(A.c, mul128(oc, wc));
-                    add256(A.m1, mul_big(o1, wc));
-                    add256(A.m2, mul_big(o2, wc));
-                }
+        long long vlo = cap + 1, vhi = -1;
+        if (PARTS_DIR.empty()) {
+            for (size_t ci; (ci = next.fetch_add(1)) < classes.size();) {
+                do_class(ci, A, Q, vlo, vhi);
+                if (trace && ci % 2000 == 0) progress(0, "class " + std::to_string(ci));
             }
-            for (long long v = std::max(0LL, lo); v <= hi; ++v)
-                if (Q[v]) { add256(A.bins[v], mul128(Q[v], wc)); Q[v] = 0; }
+            return;
         }
+        const size_t hi_k = PART_HI < 0 ? nch : std::min<size_t>(nch, size_t(PART_HI));
+        for (size_t k; (k = size_t(PART_LO) + next.fetch_add(1)) < hi_k;) {
+            const std::string f = part_path(k);
+            if (FILE* e = fopen(f.c_str(), "rb")) { fclose(e); continue; }
+            A.c = U256{}; A.m1 = U384{}; A.m2 = U384{}; A.en = A.pr = 0;
+            vlo = cap + 1; vhi = -1;
+            double w = 0;
+            for (size_t ci = k * PART_CHUNK; ci < std::min(classes.size(), (k + 1) * PART_CHUNK); ++ci) {
+                do_class(ci, A, Q, vlo, vhi);
+                w += work[ci];
+            }
+            // part file: cap, c, m1, m2, en, pr, nnz, then (v, bin) for nonzero bins
+            std::vector<std::pair<long long, U256>> nz;
+            for (long long v = std::max(0LL, vlo); v <= vhi; ++v)
+                if (A.bins[v].lo || A.bins[v].hi) { nz.emplace_back(v, A.bins[v]); A.bins[v] = U256{}; }
+            const std::string tmp = f + ".tmp";
+            FILE* o = fopen(tmp.c_str(), "wb");
+            if (!o) throw std::runtime_error("cannot write " + tmp);
+            const uint64_t nnz = nz.size(), en = A.en, pr = A.pr;
+            bool ok = fwrite(&cap, sizeof cap, 1, o) == 1 && fwrite(&A.c, sizeof A.c, 1, o) == 1 &&
+                      fwrite(&A.m1, sizeof A.m1, 1, o) == 1 && fwrite(&A.m2, sizeof A.m2, 1, o) == 1 &&
+                      fwrite(&en, 8, 1, o) == 1 && fwrite(&pr, 8, 1, o) == 1 && fwrite(&nnz, 8, 1, o) == 1;
+            for (auto const& [v, x] : nz) ok = ok && fwrite(&v, sizeof v, 1, o) == 1 && fwrite(&x, sizeof x, 1, o) == 1;
+            if (fclose(o) != 0 || !ok || rename(tmp.c_str(), f.c_str()) != 0) throw std::runtime_error("cannot write " + f);
+            progress(w, "part " + std::to_string(k) + "/" + std::to_string(nch));
+        }
+        A.c = U256{}; A.m1 = U384{}; A.m2 = U384{}; A.en = A.pr = 0;  // results live in the part files
     };
     {
         std::vector<std::thread> ts;
         for (int t = 0; t < THREADS; ++t) ts.emplace_back(worker, t);
         for (auto& t : ts) t.join();
+    }
+    if (!PARTS_DIR.empty()) {
+        std::vector<size_t> missing;
+        for (size_t k = 0; k < nch; ++k)
+            if (FILE* e = fopen(part_path(k).c_str(), "rb")) {
+                long long cp = 0;
+                U256 c; U384 m1, m2;
+                uint64_t en = 0, pr = 0, nnz = 0;
+                bool ok = fread(&cp, sizeof cp, 1, e) == 1 && cp == cap && fread(&c, sizeof c, 1, e) == 1 &&
+                          fread(&m1, sizeof m1, 1, e) == 1 && fread(&m2, sizeof m2, 1, e) == 1 &&
+                          fread(&en, 8, 1, e) == 1 && fread(&pr, 8, 1, e) == 1 && fread(&nnz, 8, 1, e) == 1;
+                Acc& A = acc[0];
+                for (uint64_t j = 0; ok && j < nnz; ++j) {
+                    long long v; U256 x;
+                    ok = fread(&v, sizeof v, 1, e) == 1 && fread(&x, sizeof x, 1, e) == 1 && v >= 0 && v <= cap;
+                    if (ok) add256(A.bins[v], x);
+                }
+                fclose(e);
+                if (!ok) throw std::runtime_error("bad part file " + part_path(k));
+                add256(A.c, c); add384(A.m1, m1); add384(A.m2, m2); A.en += en; A.pr += pr;
+            } else missing.push_back(k);
+        if (!missing.empty()) {
+            std::cerr << "parts done for this range; " << missing.size() << " of " << nch
+                      << " chunks still missing (first " << missing[0] << "): no histogram yet" << std::endl;
+            exit(3);
+        }
     }
     Out2 out;
     out.cut = cut; out.cap = cap; out.T = T; out.M = M;
@@ -1190,7 +1359,7 @@ static Out2 hier2_run(std::vector<std::vector<int>> const& Bg, std::vector<std::
     U256 tot;
     for (auto const& A : acc) {
         for (long long v = 0; v <= cap; ++v) add256(out.bins[v], A.bins[v]);
-        add256(out.acnt, A.c); add256(out.am1, A.m1); add256(out.am2, A.m2);
+        add256(out.acnt, A.c); add384(out.am1, A.m1); add384(out.am2, A.m2);
         out.enumerated += A.en; out.pruned += A.pr;
     }
     for (long long v = 0; v <= cap; ++v) add256(tot, out.bins[v]);
@@ -1202,19 +1371,20 @@ static Out2 hier2_run(std::vector<std::vector<int>> const& Bg, std::vector<std::
 
 static void print_out2(Out2 const& o) {
     // with a cut, bins in (cut, cap] join the aggregate, so the file holds nu <= cut only
-    U256 c = o.acnt, m1 = o.am1, m2 = o.am2;
+    U256 c = o.acnt;
+    U384 m1 = o.am1, m2 = o.am2;
     for (long long v = 0; v <= o.cap; ++v) {
         if (!(o.bins[v].lo || o.bins[v].hi)) continue;
         if (o.cut < 0 || v <= o.cut) {
             std::cout << v << " " << u256s(o.bins[v]) << "\n";
         } else {
             add256(c, o.bins[v]);
-            add256(m1, mul_small(o.bins[v], uint64_t(v)));
-            add256(m2, mul_small(mul_small(o.bins[v], uint64_t(v)), uint64_t(v)));
+            add384(m1, mul384(o.bins[v], u128(v)));
+            add384(m2, mul384(o.bins[v], u128(v) * u128(v)));
         }
     }
     if (c.lo || c.hi)
-        std::cout << "# above " << o.cut << " " << u256s(c) << " " << u256s(m1) << " " << u256s(m2) << "\n";
+        std::cout << "# above " << o.cut << " " << u256s(c) << " " << u384s(m1) << " " << u384s(m2) << "\n";
 }
 
 static std::map<int, u128> brute(std::vector<int> const& primes) {
@@ -1259,6 +1429,10 @@ int main(int argc, char** argv) {
         else if (a == "--sigma-cache") SIGMA_CACHE = argv[++i];
         else if (a == "--cut") CUT = std::stoll(argv[++i]);
         else if (a == "--cap") CAP = std::stoll(argv[++i]);
+        else if (a == "--parts") PARTS_DIR = argv[++i];
+        else if (a == "--part-chunk") PART_CHUNK = std::stoull(argv[++i]);
+        else if (a == "--part-range") { std::string r = argv[++i]; auto c = r.find(':'); PART_LO = std::stoll(r.substr(0, c)); PART_HI = std::stoll(r.substr(c + 1)); }
+        else if (a == "--plan") PLAN = true;
         else if (a == "--raw-limit") RAW_LIMIT = std::stoull(argv[++i]);
         else if (a == "--sigma-limit") SIGMA_LIMIT = std::stoull(argv[++i]);
         else if (a == "|") { agroups_start = groups.size(); groups.emplace_back(); }
@@ -1328,6 +1502,14 @@ int main(int argc, char** argv) {
                 U256 z = mul128(u128(12345678901234567ull) * 1000000000000ull, u128(98765432109876543ull) * 1000000000ull);
                 if (u256s(z) != "1219326311370217861743636654061881000000000000000000000")
                     throw std::runtime_error("u256 product self-test failed: " + u256s(z));
+                // (2^256 - 1) * (2^128 - 1) = 2^384 - 2^256 - 2^128 + 1, and a sum that crosses 2^256
+                U384 w = mul384(U256{~u128(0), ~u128(0)}, ~u128(0));
+                if (u384s(w) != "39402006196394479212279040100143613804963947181228130472524722419237033863643600344381704752381994682191283092455425")
+                    throw std::runtime_error("u384 product self-test failed: " + u384s(w));
+                U384 v8 = mul384(U256{0, u128(1) << 127}, 16);  // 2^255 * 16 = 2^259
+                add384(v8, mul384(U256{1, 0}, 1));
+                if (u384s(v8) != "926336713898529563388567880069503262826159877325124512315660672063305037119489")
+                    throw std::runtime_error("u384 carry self-test failed: " + u384s(v8));
             }
             {
                 // hier2 against hier: no cut -> identical bins; cut -> identical bins up to the cut and
@@ -1347,21 +1529,23 @@ int main(int argc, char** argv) {
                         }
                         for (long long cut : {o.T / 50, o.T / 7, o.T / 3}) {
                             Out2 c = hier2_run(BB, AA, "", cut, cut + 3, false);
-                            U256 n0, n1, n2;
+                            U256 n0;
+                            U384 n1, n2;
                             for (auto const& [v, cnt] : ref) {
                                 if (v <= cut) {
                                     if (!(cnt == c.bins[v])) throw std::runtime_error("hier2 self-test: cut bins differ");
                                 } else {
                                     add256(n0, cnt);
-                                    add256(n1, mul_small(cnt, uint64_t(v)));
-                                    add256(n2, mul_small(mul_small(cnt, uint64_t(v)), uint64_t(v)));
+                                    add384(n1, mul384(cnt, u128(v)));
+                                    add384(n2, mul384(cnt, u128(v) * u128(v)));
                                 }
                             }
-                            U256 c0 = c.acnt, c1 = c.am1, c2 = c.am2;
+                            U256 c0 = c.acnt;
+                            U384 c1 = c.am1, c2 = c.am2;
                             for (long long v = cut + 1; v <= c.cap; ++v) {
                                 add256(c0, c.bins[v]);
-                                add256(c1, mul_small(c.bins[v], uint64_t(v)));
-                                add256(c2, mul_small(mul_small(c.bins[v], uint64_t(v)), uint64_t(v)));
+                                add384(c1, mul384(c.bins[v], u128(v)));
+                                add384(c2, mul384(c.bins[v], u128(v) * u128(v)));
                             }
                             if (!(c0 == n0 && c1 == n1 && c2 == n2)) throw std::runtime_error("hier2 self-test: aggregate differs");
                         }
