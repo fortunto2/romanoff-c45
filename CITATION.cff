@@ -31,3 +31,19 @@ repository-code: "https://github.com/fortunto2/romanoff-c45"
 url: "https://teorth.github.io/optimizationproblems/constants/45a.html"
 date-released: 2026-12-05
 version: 1.1.0
+references:
+  - type: article
+    title: "An upper bound 0.4893562 for the upper density of the integers p + 2^k"
+    authors:
+      - family-names: "Giraudin"
+        given-names: "David Niedbala"
+        orcid: "https://orcid.org/0009-0009-1526-1178"
+    url: "https://hexagonmath.org/2611.00570v1"
+    year: 2026
+  - type: software
+    title: "Romanoff upper-density certificate: 0.489355130049283"
+    authors:
+      - name: "InfinitySpeed"
+    repository-code: "https://github.com/InfinitySpeed/mathematical-results-2026-12-06"
+    commit: "cdfbb47227a2d7391900378d2e9a9f3fc0e83513"
+    year: 2026

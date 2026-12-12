@@ -22,6 +22,14 @@ S = 0.48943934150033801424898548473662841367116705104822… (numerator and denom
 | 0.489473818147233 | Patankar, 57 primes, built on the 54-prime set |
 | 0.489440909905826 | Patankar, 59 primes |
 | **0.489439341500339** | this repository, 60 primes (`cert-60.json`): Patankar's 59 + **2731** |
+| 0.489356157186869 | D. N. Giraudin, [hexagon:2611.00570v1](https://hexagonmath.org/2611.00570v1): averaging lemma, all odd primes < 200 000 added to Patankar's 59-prime certificate |
+| 0.489355130049283 | InfinitySpeed, [#1](https://github.com/fortunto2/romanoff-c45/issues/1): Giraudin's lemma on this repository's 35-prime histogram, all odd primes < 10⁶ ([code](https://github.com/InfinitySpeed/mathematical-results-2026-12-06/tree/cdfbb47227a2d7391900378d2e9a9f3fc0e83513/romanoff-density)); independently checked here |
+
+The last two rows are not from this repository. Giraudin's averaging lemma lets primes of any order of 2
+outside the base enter the bound; InfinitySpeed applied it to the 60-prime base histogram here
+(sha256 `faeb3840…c046`). We reproduced their value from their generator, and also with a separate
+implementation (own sieve, orders, units and grid, exact rational final sum), which gives
+S = 0.48935511642713151… < 0.489355130049283.
 
 The 54-prime bound is in [Tao's table](https://teorth.github.io/optimizationproblems/constants/45a.html) as [S2026] since 1 Dec 2026 (PR #290, merged through #480). How it was found: https://rustman.org/wiki/math-autoresearch-competitions/
 Cite as: R. Salavatov, *Romanoff's constant: certificate for C45 < 0.489439341500339*, Zenodo, doi:10.5281/zenodo.24796676 (all versions).
@@ -119,6 +127,9 @@ The inequality and the base/cluster certificate format are Sebastian Griego's
 the prime set ([romanoff v3](https://github.com/andrew-yoo/romanoff/tree/v3)); V. Patankar's
 [#281](https://github.com/teorth/optimizationproblems/pull/281) extended the base to 21 primes, which this base
 contains, and his 59-prime set (P2026c) is the 60-prime set without 2731. The generator and verifier here were written independently of theirs.
+D. N. Giraudin's averaging lemma ([hexagon:2611.00570v1](https://hexagonmath.org/2611.00570v1)) and InfinitySpeed's
+computation on the 35-prime histogram ([#1](https://github.com/fortunto2/romanoff-c45/issues/1)) give the bounds
+0.489356157186869 and 0.489355130049283.
 
 Found and prepared with Claude (Anthropic) agents under Rustam Salavatov's direction (search, generator,
 verifier and text). The value is recomputed by the code in this repository; it has not been verified line by
