@@ -24,7 +24,7 @@ S = 0.48943934150033801424898548473662841367116705104822… (numerator and denom
 | **0.489439341500339** | this repository, 60 primes (`cert-60.json`): Patankar's 59 + **2731** |
 | 0.489356157186869 | D. N. Giraudin, [hexagon:2611.00570v1](https://hexagonmath.org/2611.00570v1): averaging lemma, all odd primes < 200 000 added to Patankar's 59-prime certificate |
 | 0.489355130049283 | InfinitySpeed, [#1](https://github.com/fortunto2/romanoff-c45/issues/1): Giraudin's lemma on this repository's 35-prime histogram, all odd primes < 10⁶ ([code](https://github.com/InfinitySpeed/mathematical-results-2026-12-06/tree/cdfbb47227a2d7391900378d2e9a9f3fc0e83513/romanoff-density)); independently checked here |
-| 0.48935468 | A. LaVerdi, [LaV2026](https://github.com/alexanderlvdi/verified-results/tree/fbfaaf3b7cd3bfb419db6e7885b531a00d528b8b/23-romanoff-constant-c45) (in Tao's table since 7 Dec 2026): this repository's 35-prime histogram, 21,270 primes, translation-orbit joint Jensen averaging for mixed-order groups |
+| 0.48935468 | A. LaVerdi, [LaV2026](https://github.com/alexanderlvdi/verified-results/tree/fbfaaf3b7cd3bfb419db6e7885b531a00d528b8b/23-romanoff-constant-c45) (in Tao's table since 7 Dec 2026): this repository's 35-prime histogram, 21,270 primes, translation-orbit joint Jensen averaging for mixed-order groups; independently checked here ([checks/laverdi-r8](checks/laverdi-r8), S ≤ 0.48935465445623648) |
 
 The last three rows are not from this repository. Giraudin's averaging lemma lets primes of any order of 2
 outside the base enter the bound; InfinitySpeed applied it to the 60-prime base histogram here
