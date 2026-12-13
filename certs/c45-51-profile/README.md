@@ -51,11 +51,14 @@ profconv check                                                       # known ans
 # P cells: release asset c45-51-profile-pcells.bin, sha256 022fa527dc14e170cf1e1148496ca150962797d0390f0ac7608ad5b02bf7d224
 gunzip -k certs/c45-51-profile/atoms_rest400_17.txt.gz
 cd certs/c45-51-profile
-profconv job pcells.bin 0 1088673 vec_400.txt atoms_rest400_17.txt kappa.txt 12 8 > parts.json   # ~1 h, one core
+profconv job pcells.bin 0 1088673 vec_400.txt atoms_rest400_17.txt "$(head -1 kappa.txt)" 12 8 > parts.json   # ~1 h, one core
 python3 -c "import json;from fractions import Fraction as F;d=json.load(open('parts.json'));print(float(F(1,2)-F(d['a'])/2+F(d['b'])))"
 ```
 
-The exact sum of the parts is 141020067608644857/2^58. Replacing `vec_400.txt` with `vecJ_400.txt` gives the Jensen value.
+The exact sum of the parts is 141020067608644857/2^58.
+
+2026-12-14: the `profconv job` line read `kappa.txt` where profconv expects the number itself; it is now
+`"$(head -1 kappa.txt)"`. The certificate and its value are unchanged. Replacing `vec_400.txt` with `vecJ_400.txt` gives the Jensen value.
 
 **Rebuild the inputs** (optional):
 
