@@ -1,18 +1,15 @@
 cff-version: 1.2.0
-message: "If you use this certificate or code, please cite it as below."
-title: "Romanoff's constant: certificate for C45 < 0.489439341500339"
+message: "If you use these certificates or code, please cite this release."
+title: "Romanoff's constant (C₄₅) — upper density < 0.48926165 and lower density ≥ 0.11140885"
 abstract: >-
-  An exact, independently checkable certificate that the upper density of the odd
-  integers of the form p + 2^k (p prime, k >= 0), Romanoff's constant C45 in Tao's
-  optimization-constants table, is below 0.489439341500339. The bound uses Erdős'
-  covering-obstruction inequality over a set of 60 odd primes (V. Patankar's 59-prime
-  set plus 2731), split into a base of 35 primes whose residue histogram is computed
-  exactly and 25 primes in clusters of coprime odd multiplicative orders combined
-  through the Chinese remainder theorem. log 2 is replaced by a rational lower bound,
-  so the certified sum is a rational number. Includes the earlier 51-, 52- and
-  54-prime certificates (0.489520050199154, 0.489507858991149, 0.489481743486002),
-  a C++ generator with a resumable parts mode, an exact part summer and a
-  standard-library Python verifier.
+  Let A be the set of odd integers of the form p + 2^k with p prime and k ≥ 0.
+  The v1.2.0 certificate gives C₄₅ < 0.48926165 for the upper density of A
+  (Tao 45a). It uses a 51-prime base and averages 400 of A. LaVerdi's units
+  against the exact base profile modulo 4, giving S ≤ 0.489261643730.
+  Version 1.3.0 adds a lower density bound d(A) ≥ 0.11140885 using
+  L. Eriksson's method and 71-prime modulus L_4S with Selberg's constant 8.
+  A Rust engine and a separate Python evaluator compute the lower bound
+  from the same 32,768 final cells with outward rounding.
 type: software
 authors:
   - family-names: "Salavatov"
@@ -29,8 +26,8 @@ keywords:
 license: MIT
 repository-code: "https://github.com/fortunto2/romanoff-c45"
 url: "https://teorth.github.io/optimizationproblems/constants/45a.html"
-date-released: 2026-12-05
-version: 1.1.0
+date-released: 2026-12-14
+version: 1.3.0
 references:
   - type: article
     title: "An upper bound 0.4893562 for the upper density of the integers p + 2^k"

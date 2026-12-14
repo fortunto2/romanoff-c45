@@ -1,0 +1,84 @@
+{
+  "c0": 0.660161816,
+  "ds": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    9,
+    12,
+    18,
+    36
+  ],
+  "format": "per cell, little-endian f64: p (nearest, unused by the bound), s_lo[4], s_hi[4], V[nd][10]; all in mass form (cell probability x conditional mean); s_r = prod over processed groups of |S_r|/n_G, V[d][e] = upper bound of mass x sum_g b_eff(g) prod_G C^G_{r,r'}(gcd(g, m_G))/n_G^2 for the entry e = (r, r') of SYM, restricted to the g with gcd(g, m_last) = d",
+  "kc": 128,
+  "last_group": 1,
+  "ncells": 32768,
+  "nd": 9,
+  "order": [
+    9,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    0,
+    1
+  ],
+  "sym": [
+    [
+      0.0,
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0,
+      2.0
+    ],
+    [
+      0.0,
+      2.0,
+      2.0
+    ],
+    [
+      0.0,
+      3.0,
+      2.0
+    ],
+    [
+      1.0,
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      2.0,
+      2.0
+    ],
+    [
+      1.0,
+      3.0,
+      2.0
+    ],
+    [
+      2.0,
+      2.0,
+      1.0
+    ],
+    [
+      2.0,
+      3.0,
+      2.0
+    ],
+    [
+      3.0,
+      3.0,
+      1.0
+    ]
+  ],
+  "theta": 0.000023851424811597723
+}

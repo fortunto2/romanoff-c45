@@ -1,0 +1,37 @@
+# Romanoff’s constant (romanoff-c45)
+
+> Let A be the set of odd integers of the form p + 2ᵏ, with p prime and k ≥ 0. The v1.2.0 certificate gives an upper density C₄₅ < 0.48926165. Version 1.3.0 adds a lower density bound d(A) ≥ 0.11140885.
+
+Index of all results: https://github.com/fortunto2/discovery-lab-results
+
+## Certificates from this project
+
+- [Lower bound (v1.3.0)](https://github.com/fortunto2/romanoff-c45/tree/v1.3.0/certs/c45-lower) — Using L. Eriksson’s method and 71-prime modulus L_4S with Selberg’s constant 8 gives d(A) ≥ 0.11140885. The Rust engine and a separate Python evaluator use the same 32,768 final cells.
+- [Upper bound (v1.2.0)](https://github.com/fortunto2/romanoff-c45/tree/v1.2.0/certs/c45-51-profile) — The 51-prime base uses A. LaVerdi’s units. Averaging 400 of them with the exact base profile modulo 4 gives S ≤ 0.489261643730, hence C₄₅ < 0.48926165.
+- [60 primes](https://github.com/fortunto2/romanoff-c45/blob/main/cert-60.json) — C₄₅ < 0.489439341500339. Its certified rational sum is S = 0.48943934150033801424898548473662841367116705104822…
+- [54 primes](https://github.com/fortunto2/romanoff-c45/blob/main/cert.json) — C₄₅ < 0.489481743486002.
+- [52 primes](https://github.com/fortunto2/romanoff-c45/blob/main/cert-52.json) — C₄₅ < 0.489507858991149.
+- [51 primes](https://github.com/fortunto2/romanoff-c45/blob/main/cert-51.json) — C₄₅ < 0.489520050199154 before profile averaging.
+
+## Other authors’ upper bounds
+
+- [Comparison table](https://github.com/fortunto2/romanoff-c45/blob/main/README.md) — S. Griego obtained 0.490249407811155 and A. Yoo obtained 0.490180063290061. V. Patankar obtained 0.489596115074071, 0.489473818147233 and 0.489440909905826.
+- [D. N. Giraudin](https://hexagonmath.org/2611.00570v1) obtained 0.489356157186869. [InfinitySpeed](https://github.com/fortunto2/romanoff-c45/issues/1) applied Giraudin’s lemma to the 35-prime base histogram of the 60-prime certificate (35 base primes and 25 cluster primes) to obtain 0.489355130049283. The independent check here gives S = 0.48935511642713151…
+- [A. LaVerdi’s certificate](https://github.com/fortunto2/romanoff-c45/tree/main/checks/laverdi-r8) gives C₄₅ < 0.48935468. The independent check here gives S ≤ 0.48935465445623648.
+
+## Verify
+
+- [Lower bound instructions](https://github.com/fortunto2/romanoff-c45/blob/v1.3.0/certs/c45-lower/README.md#verify) — Download [final.bin.gz](https://github.com/fortunto2/romanoff-c45/releases/download/v1.3.0/final.bin.gz) into `certs/c45-lower/`. In that directory run `gunzip final.bin.gz` and then `./verify.sh`.
+- [Check the stored histograms](https://github.com/fortunto2/romanoff-c45/blob/main/verify.sh) from the repository root with `./verify.sh --stored`. This covers the 51-, 52-, 54- and 60-prime certificates.
+- [Profile verification instructions](https://github.com/fortunto2/romanoff-c45/blob/main/certs/c45-51-profile/README.md#verify) explain how to evaluate the upper bound using the [profile code](https://github.com/fortunto2/romanoff-c45/tree/main/profile).
+
+## Citation and table
+
+- [Citation file](https://github.com/fortunto2/romanoff-c45/blob/v1.3.0/CITATION.cff) · [Zenodo archive, all versions](https://doi.org/10.5281/zenodo.24796676) · [Tao’s 45a page](https://teorth.github.io/optimizationproblems/constants/45a.html) · [Patankar’s 21-prime base](https://github.com/teorth/optimizationproblems/pull/281)
+
+## Related repositories
+
+- [discovery-lab-results](https://github.com/fortunto2/discovery-lab-results) — Find each result, its sources, and a verification script.
+- [erdos-757-sidon45](https://github.com/fortunto2/erdos-757-sidon45) — Check Sidon subset sizes for Erdős Problem #757 using witnesses and enumeration data.
+- [romanoff-profile-lean](https://github.com/fortunto2/romanoff-profile-lean) — Read the Lean 4 proofs behind the Romanoff bounds and a fully checked example.
+- [superdupercomputer](https://github.com/fortunto2/superdupercomputer) — Run independent CPU jobs with the Rust scheduler `duper`.

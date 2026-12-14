@@ -19,7 +19,7 @@
   residue mod 4, and Jensen over the whole shift throws that away.
 - **Survivor law by r mod 4.** Pₛ = σₛ·βₛ is exact for the 24-prime base. The B-side law σ (17 primes) comes from the
   generator's `--sigma-cache` (sha256 `54344ed7…a155`) and the A-side law β is enumerated on Z/4 (`alaw.txt`). Pairing
-  them reproduces `certs/c45-51/seed_histogram.txt` exactly (all 56,798 bins, mod 2^128). The joint law is
+  them agrees with `certs/c45-51/seed_histogram.txt` modulo 2^128 in all 56,798 bins. The joint law is
   stored as 1,088,673 cells (`pcells`: 12 bits of log ν, shares on a 1/8 grid, every cell replaced by its weighted mean).
 - **Units used exactly:** the 400 units with the largest mod-4 contrast (`vec_400.txt`). The rest go in as
   Jensen atoms (`atoms_rest400_17.txt.gz`, `romconv` with 2^17 cells per octave, as in `checks/laverdi-r8`).

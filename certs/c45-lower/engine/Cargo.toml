@@ -1,0 +1,24 @@
+[package]
+name = "romanoff-lower"
+version = "1.0.0"
+edition = "2021"
+description = "Romanoff's constant: certified lower bound on the 71-prime 4-slice modulus L_4S"
+license = "MIT"
+
+[lib]
+name = "romanoff"
+path = "src/lib.rs"
+
+[dependencies]
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }  # correctly rounded float parsing: directed-rounding inputs must not move by an ulp
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "thin"
+
+[[bin]]
+name = "romlow"
+path = "src/main.rs"
