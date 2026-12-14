@@ -3,3 +3,4 @@
 /certificate_summary.json
 __pycache__/
 .DS_Store
+/checks/laverdi-r8/romconv/target/

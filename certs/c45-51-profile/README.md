@@ -36,7 +36,7 @@ S = 1/2 − A/2 + B is formed exactly from them, with any missing mass counted a
 
 | N exact units | Jensen, same units | exact profile |
 |---|---|---|
-| 0 (control) | 0.48941867300938 (exact 51-prime value with these units: 0.489418673008005) | n/a |
+| 0 (control) | 0.48941867300939 (exact 51-prime value with these units: 0.489418673008005) | n/a |
 | 50 | 0.489418675769 | 0.489270474693 |
 | 200 | 0.489418684636 | 0.489262881121 |
 | **400** | 0.489418692664 | **0.489261643730** |
@@ -76,9 +76,9 @@ version is an upper bound by the argument above.
 
 ## Checks of the method
 
-- `profile/brute_profile.py`: brute force of the lemma over every class and every joint unit shift, in exact
-  rationals. It covers 11 small configurations at several scales (60 cases), including orders sharing 3 and 4 with T₀,
-  fractional g = 2 and g = 4 units and mixed groups. In every case exact ≤ profile ≤ Jensen.
+- `profile/brute_profile.py` checks six configurations at five scales in exact arithmetic. We separately checked
+  five configurations at six scales, including periods sharing factors 3 and 4 with T₀. All 60 cases satisfied
+  exact ≤ profile ≤ Jensen.
 - `profile/e2e_small.py PROFCONV DP_SEED2 WORKDIR`: end to end on a small base (B {3,5}/{7,13}, A {29}, T₀ = 84). It
   runs generator → σ → `phist` → units → `job` and compares against direct enumeration. Exact ≤ profile ≤ Jensen at 4 scales;
   the seed histogram matches.

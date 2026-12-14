@@ -6,6 +6,8 @@ All our results and verifications, one verify script each: https://github.com/fo
 
 **Latest: C₄₅ < 0.48926165** ([certs/c45-51-profile](certs/c45-51-profile)), see the table.
 
+**Other bases: p + b^k, b = 3, 5, 6, 7, 10** ([certs/pbk](certs/pbk), release v1.4.0): upper bounds below LaVerdi's for all five bases, lower bounds above Planitzer's printed values for b = 3, 5, 6, 7; `dp_seed2.cpp` takes `--base b` (base-2 output unchanged).
+
 **Lower bound: d(A) ≥ 0.11140885** ([certs/c45-lower](certs/c45-lower), release v1.3.0) on L. Eriksson's 71-prime modulus L_4S, with his method. Includes final cells, Rust engine, separate Python evaluator and checks.
 
 A certificate for an upper bound on [Romanoff's constant](https://teorth.github.io/optimizationproblems/constants/45a.html)

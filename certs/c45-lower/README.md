@@ -119,7 +119,7 @@ Both comparisons allow an absolute gap of at most 1e-12 for floating-point round
 
 ## Computation
 
-Computations ran on a pool of 5 commodity machines (46 cores: macOS, Linux and Windows) plus one rented cloud CPU box (384 threads, used for the final cells), coordinated by superdupercomputer v0.1.1 (https://github.com/fortunto2/superdupercomputer/releases/tag/v0.1.1), our open-source job pool for commodity machines (owner-aware scheduling, a known-answer check of each binary before its first job). The published chain (R0 tail, weights, final cells, evaluator) took about 10 CPU-hours. The rental share was under $0.10.
+Computations used a pool of 5 commodity machines (46 cores: macOS, Linux and Windows) coordinated by [superdupercomputer v0.1.1](https://github.com/fortunto2/superdupercomputer/releases/tag/v0.1.1), our open-source job pool for commodity machines (owner-aware scheduling, a known-answer check of each binary before its first job), and one rented 384-thread cloud CPU box, of which 96 threads computed the final cells. The published chain (R0 tail, weights, final cells, evaluator) took about 10 CPU-hours. The rental share was under $0.10.
 
 ## Credits
 

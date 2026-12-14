@@ -1,10 +1,11 @@
 // Seed histogram for the Romanoff obstruction bound, any base prime set (v2 of dp_seed:
 // byte-packed keys, Booth rotations, threaded steps; same output).
 //
-// For base primes P0 (processed in the order given on the command line), M0 = prod q,
-// T0 = lcm ord_q(2), and each a mod M0:
-//   nu(a) = #{r mod T0 : a != 2^r (mod q) for every q in P0}.
-// Prints "nu count" lines: #{a mod M0 : nu(a) = nu}, exact (128-bit counts).
+// For base b (default 2) and primes P0 in command-line order, let M0 = prod q
+// and T0 = lcm ord_q(b). For each a mod M0:
+//   nu(a) = #{r mod T0 : a != b^r (mod q) for every q in P0}.
+// Prints "nu count" lines: #{a mod M0 : nu(a) = nu}, exact (128-bit counts
+// in plain and grouped modes, 256-bit counts in the hierarchical histogram).
 //
 // State after a prefix of primes: counts of admissible exponents per class mod L, L = lcm of
 // the orders still to come. States are merged up to x -> u x + t (u a unit mod L): a prime of
@@ -12,7 +13,7 @@
 // and x -> u x + t permutes those classes, so the outcome distribution is equivariant and nu
 // (a plain sum) invariant. The last K primes are enumerated depth-first per state.
 //
-// usage: dp_seed2 [--self-test] [--affine-max L] [--fuse K] [--threads N] [--split k] [--groups g q.. / q.. / ...] q1 q2 ...
+// usage: dp_seed2 [--base b] [--self-test] [--affine-max L] [--fuse K] [--threads N] [--split k] [--groups g q.. / q.. / ...] q1 q2 ...
 
 #include <algorithm>
 #include <array>
@@ -182,9 +183,14 @@ static std::string u384s(U384 x) {
     return s;
 }
 
-static int ord2(int q) {
-    int x = 2 % q, d = 1;
-    while (x != 1) { x = int((int64_t)x * 2 % q); ++d; }
+// Base b of p + b^k (--base, default 2). Everything below depends on b only through
+// ord_q(b), so a base prime q must not divide b (checked).
+static int BASE = 2;
+
+static int ord2(int q) {  // ord_q(BASE); the name stays from the base-2 version
+    if (BASE % q == 0) throw std::runtime_error("base prime divides the base b");
+    int x = BASE % q, d = 1;
+    while (x != 1) { x = int((int64_t)x * BASE % q); ++d; }
     return d;
 }
 
@@ -302,11 +308,12 @@ static Hist run(std::vector<int> const& primes, bool trace, int g = 1) {
     }
     if (trace) std::cerr << "M0 = " << u128s(out.M) << "\nT0 = " << out.T << "\n";
     const size_t K = std::min<size_t>(FUSE, n);
+    // Tail workers construct Canon(g) even when all primes are fused and the loop below is skipped.
+    if (g > 2 && g <= AFFINE_MAX) U.get(g);
     for (size_t i = 0; i + K < n; ++i) {
         const int q = primes[i], dq = d[i], Lc = L[i], Ln = L[i + 1];
         const int wc = width(i), wn = width(i + 1);
-        U.get(Ln <= AFFINE_MAX && Ln > 2 ? Ln : 3);  // build tables before threads start
-        U.get(g <= AFFINE_MAX && g > 2 ? g : 3);
+        if (Ln > 2 && Ln <= AFFINE_MAX) U.get(Ln);
         std::vector<States> part(THREADS);
         auto worker = [&](int tid) {
             Canon c(Ln, U);
@@ -1398,7 +1405,7 @@ static std::map<int, u128> brute(std::vector<int> const& primes) {
             bool ok = true;
             for (int q : primes) {
                 int64_t p = 1 % q;
-                for (int k = 0; k < r % ord2(q); ++k) p = p * 2 % q;
+                for (int k = 0; k < r % ord2(q); ++k) p = p * BASE % q;
                 if (a % q == p) { ok = false; break; }
             }
             nu += ok;
@@ -1432,6 +1439,7 @@ int main(int argc, char** argv) {
         else if (a == "--parts") PARTS_DIR = argv[++i];
         else if (a == "--part-chunk") PART_CHUNK = std::stoull(argv[++i]);
         else if (a == "--part-range") { std::string r = argv[++i]; auto c = r.find(':'); PART_LO = std::stoll(r.substr(0, c)); PART_HI = std::stoll(r.substr(c + 1)); }
+        else if (a == "--base") BASE = std::stoi(argv[++i]);
         else if (a == "--plan") PLAN = true;
         else if (a == "--raw-limit") RAW_LIMIT = std::stoull(argv[++i]);
         else if (a == "--sigma-limit") SIGMA_LIMIT = std::stoull(argv[++i]);
@@ -1440,7 +1448,8 @@ int main(int argc, char** argv) {
     }
     try {
         if (self_test) {
-            const int f0 = FUSE, t0 = THREADS, a0 = AFFINE_MAX;
+            const int f0 = FUSE, t0 = THREADS, a0 = AFFINE_MAX, b0 = BASE;
+            BASE = 2;  // the base-2 suite below was written for b = 2
             for (int am : {0, 420})
                 for (int f : {0, 1, 2, 4})
                     for (int t : {1, 2}) {
@@ -1552,8 +1561,34 @@ int main(int argc, char** argv) {
                     }
                 }
             }
-            FUSE = f0; THREADS = t0; AFFINE_MAX = a0;
-            std::cerr << "dp_seed2 self-test passed\n";
+            // other bases: plain and split DP against brute force (orders differ from base 2)
+            for (auto const& [b, sets] : std::vector<std::pair<int, std::vector<std::vector<int>>>>{
+                     {3, {{5, 7, 13}, {7, 13, 41}, {5, 11, 7}, {73, 7, 13}, {61, 11, 5}}},
+                     {5, {{3, 7, 11}, {13, 7, 3}, {31, 3, 7}, {11, 71, 3}}},
+                     {6, {{7, 11, 13}, {37, 7, 11}, {31, 7, 13}, {17, 7, 13}}},
+                     {7, {{5, 11, 13}, {19, 5, 11}, {29, 5, 13}, {43, 5, 11}}},
+                     {10, {{7, 11, 13}, {37, 7, 11}, {41, 7, 13}, {101, 7, 11}}}}) {
+                BASE = b;
+                for (int am : {0, 420})
+                    for (int f : {0, 2}) {
+                        AFFINE_MAX = am; FUSE = f; THREADS = 2;
+                        for (auto const& P : sets) {
+                            if (run(P, false).h != brute(P)) throw std::runtime_error("base-b self-test failed");
+                            std::vector<int> A(P.begin(), P.begin() + 1), B(P.begin() + 1, P.end());
+                            if (split_run(A, B, false).h != brute(P)) throw std::runtime_error("base-b split self-test failed");
+                        }
+                    }
+            }
+            // Singleton groups exercise the fully fused tail. The A prime has order prime to 3.
+            AFFINE_MAX = 420; FUSE = 2; THREADS = 2;
+            for (auto [b, p, q, r] : std::vector<std::array<int, 4>>{
+                     {3, 5, 7, 53}, {5, 7, 13, 11}, {6, 7, 13, 53}, {7, 5, 13, 11}, {10, 7, 13, 53}}) {
+                BASE = b;
+                if (hier_run({{p}, {q}}, {{r}}, false).h != group_run({{p}, {q}, {r}}, 12, false).h)
+                    throw std::runtime_error("hier self-test failed for base " + std::to_string(b));
+            }
+            FUSE = f0; THREADS = t0; AFFINE_MAX = a0; BASE = b0;
+            std::cerr << "dp_seed2 self-test passed (bases 2, 3, 5, 6, 7, 10)\n";
             if (primes.empty()) return 0;
         }
         if (HIER2) {
