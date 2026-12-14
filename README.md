@@ -2,6 +2,8 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24796676.svg)](https://doi.org/10.5281/zenodo.24796676)
 
+All our results and verifications, one verify script each: https://github.com/fortunto2/discovery-lab-results
+
 **Latest: C₄₅ < 0.48926165** ([certs/c45-51-profile](certs/c45-51-profile)), see the table.
 
 A certificate for an upper bound on [Romanoff's constant](https://teorth.github.io/optimizationproblems/constants/45a.html)
