@@ -1,15 +1,20 @@
 cff-version: 1.2.0
-message: "If you use these certificates or code, please cite this release."
-title: "Romanoff's constant (C₄₅) — upper density < 0.48926165 and lower density ≥ 0.11140885"
+message: "If you use these certificates or code, please cite the paper below. For the p+b^k bounds cite 10.5281/zenodo.25206022."
+title: "Romanoff's constant (C₄₅) and density bounds for p + b^k with b = 3, 5, 6, 7, 10"
 abstract: >-
   Let A be the set of odd integers of the form p + 2^k with p prime and k ≥ 0.
   The v1.2.0 certificate gives C₄₅ < 0.48926165 for the upper density of A
-  (Tao 45a). It uses a 51-prime base and averages 400 of A. LaVerdi's units
+  (Tao 45a). It uses a 51-prime base and averages 400 units from the augmented LaVerdi construction
   against the exact base profile modulo 4, giving S ≤ 0.489261643730.
   Version 1.3.0 adds a lower density bound d(A) ≥ 0.11140885 using
   L. Eriksson's method and 71-prime modulus L_4S with Selberg's constant 8.
   A Rust engine and a separate Python evaluator compute the lower bound
   from the same 32,768 final cells with outward rounding.
+  For the general-base variant we count all integers of the form p + b^k
+  with p prime and k ≥ 0 among all positive integers. Version 1.5.0
+  improves the upper bounds and retains the lower bounds of version 1.4.0.
+  For b = 3, 5, 6, 7, 10, respectively, the upper densities are strictly
+  below 0.33318800, 0.37249070, 0.26222067, 0.28460728 and 0.25680440.
 type: software
 authors:
   - family-names: "Salavatov"
@@ -27,13 +32,22 @@ license: MIT
 repository-code: "https://github.com/fortunto2/romanoff-c45"
 url: "https://teorth.github.io/optimizationproblems/constants/45a.html"
 date-released: 2026-12-14
-version: 1.3.0
+version: 1.5.0
+preferred-citation:
+  type: article
+  title: "Romanoff's constant: new upper and lower bounds and a rigorous enclosure of R_0"
+  authors:
+    - family-names: "Salavatov"
+      given-names: "Rustam"
+      orcid: "https://orcid.org/0009-0002-1620-1897"
+  doi: "10.5281/zenodo.25206004"
+  year: 2026
 references:
   - type: article
     title: "An upper bound 0.4893562 for the upper density of the integers p + 2^k"
     authors:
-      - family-names: "Giraudin"
-        given-names: "David Niedbala"
+      - family-names: "Niedbala Giraudin"
+        given-names: "David"
         orcid: "https://orcid.org/0009-0009-1526-1178"
     url: "https://hexagonmath.org/2611.00570v1"
     year: 2026
@@ -43,4 +57,22 @@ references:
       - name: "InfinitySpeed"
     repository-code: "https://github.com/InfinitySpeed/mathematical-results-2026-12-06"
     commit: "cdfbb47227a2d7391900378d2e9a9f3fc0e83513"
+    year: 2026
+  - type: software
+    title: "Generalized Romanoff multi-base upper bounds (b = 2, 3, 5, 6, 7, 10)"
+    authors:
+      - family-names: "LaVerdi"
+        given-names: "Alexander"
+    repository-code: "https://github.com/alexanderlvdi/verified-results"
+    commit: "fbfaaf3b7cd3bfb419db6e7885b531a00d528b8b"
+    url: "https://github.com/alexanderlvdi/verified-results/tree/fbfaaf3b7cd3bfb419db6e7885b531a00d528b8b/29-generalized-romanoff-multi-base"
+    year: 2026
+  - type: report
+    title: "Upper and lower bounds for the density of the integers p+b^k for b=3,5,6,7,10"
+    authors:
+      - family-names: "Salavatov"
+        given-names: "Rustam"
+        orcid: "https://orcid.org/0009-0002-1620-1897"
+    version: "2"
+    doi: "10.5281/zenodo.25206022"
     year: 2026

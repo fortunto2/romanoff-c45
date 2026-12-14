@@ -6,7 +6,12 @@ All our results and verifications, one verify script each: https://github.com/fo
 
 **Latest: C₄₅ < 0.48926165** ([certs/c45-51-profile](certs/c45-51-profile)), see the table.
 
-**Other bases: p + b^k, b = 3, 5, 6, 7, 10** ([certs/pbk](certs/pbk), release v1.4.0): upper bounds below LaVerdi's for all five bases, lower bounds above Planitzer's printed values for b = 3, 5, 6, 7; `dp_seed2.cpp` takes `--base b` (base-2 output unchanged).
+**Other bases.** We count all integers p + b^k (p prime, k ≥ 0) among all positive integers.
+The [v1.5.0 certificates](certs/pbk-v2) give upper densities strictly below
+0.33318800, 0.37249070, 0.26222067, 0.28460728 and 0.25680440 for b = 3, 5, 6, 7 and 10, respectively.
+The [original certificates](certs/pbk) (v1.4.0) give the unchanged lower bounds.
+These exceed Planitzer's printed values for b = 3, 5, 6 and 7. For b = 10 his printed value is higher.
+`dp_seed2.cpp` accepts `--base b` and its base-2 output is unchanged.
 
 **Lower bound: d(A) ≥ 0.11140885** ([certs/c45-lower](certs/c45-lower), release v1.3.0) on L. Eriksson's 71-prime modulus L_4S, with his method. Includes final cells, Rust engine, separate Python evaluator and checks.
 
@@ -33,7 +38,7 @@ S = 0.48943934150033801424898548473662841367116705104822… (numerator and denom
 | 0.489356157186869 | D. N. Giraudin, [hexagon:2611.00570v1](https://hexagonmath.org/2611.00570v1): averaging lemma, all odd primes < 200 000 added to Patankar's 59-prime certificate |
 | 0.489355130049283 | InfinitySpeed, [#1](https://github.com/fortunto2/romanoff-c45/issues/1): Giraudin's lemma on this repository's 35-prime histogram, all odd primes < 10⁶ ([code](https://github.com/InfinitySpeed/mathematical-results-2026-12-06/tree/cdfbb47227a2d7391900378d2e9a9f3fc0e83513/romanoff-density)); independently checked here |
 | 0.48935468 | A. LaVerdi, [LaV2026](https://github.com/alexanderlvdi/verified-results/tree/fbfaaf3b7cd3bfb419db6e7885b531a00d528b8b/23-romanoff-constant-c45) (in Tao's table since 7 Dec 2026): this repository's 35-prime histogram, 21,270 primes, translation-orbit joint Jensen averaging for mixed-order groups; independently checked here ([checks/laverdi-r8](checks/laverdi-r8), S ≤ 0.48935465445623648) |
-| **0.48926165** | this repository, [certs/c45-51-profile](certs/c45-51-profile): the 51-prime base with LaVerdi's units, 400 of them averaged with the exact base profile mod 4 instead of Jensen (S ≤ 0.489261643730) |
+| **0.48926165** | this repository, [certs/c45-51-profile](certs/c45-51-profile): we average 400 units from the augmented LaVerdi construction against the exact profile of the 51-prime base modulo 4 (S ≤ 0.489261643730) |
 
 The three rows above the last are not from this repository. The last row keeps each unit's shift exact mod gcd(D, 4) against the base survivors' law by r mod 4 and averages only the rest (method, certificate and checks in `certs/c45-51-profile`, code in `profile/`). Giraudin's averaging lemma lets primes of any order of 2
 outside the base enter the bound; InfinitySpeed applied it to the 35-prime base histogram of the 60-prime certificate
@@ -42,7 +47,12 @@ implementation (own sieve, orders, units and grid, exact rational final sum), wh
 S = 0.48935511642713151… < 0.489355130049283.
 
 The 54-prime bound is in [Tao's table](https://teorth.github.io/optimizationproblems/constants/45a.html) as [S2026] since 1 Dec 2026 (PR #290, merged through #480). How it was found: https://rustman.org/wiki/math-autoresearch-competitions/
-Cite as: R. Salavatov, *Romanoff's constant (C₄₅) — upper density < 0.48926165 and lower density ≥ 0.11140885*, Zenodo, doi:10.5281/zenodo.24796676 (all versions).
+
+## Citations
+
+- R. Salavatov, *Romanoff's constant: new upper and lower bounds and a rigorous enclosure of R₀*, [doi:10.5281/zenodo.25206004](https://doi.org/10.5281/zenodo.25206004), also [hexagon:2612.02030](https://hexagonmath.org/2612.02030).
+- R. Salavatov, *Upper and lower bounds for the density of the integers p + b^k for b = 3, 5, 6, 7, 10*, version 2, [doi:10.5281/zenodo.25206022](https://doi.org/10.5281/zenodo.25206022).
+- Software and certificates, all versions of romanoff-c45, [doi:10.5281/zenodo.24796676](https://doi.org/10.5281/zenodo.24796676).
 
 ## The 60-prime set
 

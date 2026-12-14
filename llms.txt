@@ -6,8 +6,10 @@ Index of all results: https://github.com/fortunto2/discovery-lab-results
 
 ## Certificates from this project
 
+- [General-base bounds (v1.5.0)](https://github.com/fortunto2/romanoff-c45/tree/v1.5.0/certs/pbk-v2) — For all integers p + b^k (p prime, k ≥ 0) among all positive integers, the upper densities for b = 3, 5, 6, 7 and 10 are below 0.33318800, 0.37249070, 0.26222067, 0.28460728 and 0.25680440, respectively. The [v1.4.0 certificates](https://github.com/fortunto2/romanoff-c45/tree/v1.4.0/certs/pbk) give the unchanged lower bounds. [General-base paper](https://doi.org/10.5281/zenodo.25206022).
+
 - [Lower bound (v1.3.0)](https://github.com/fortunto2/romanoff-c45/tree/v1.3.0/certs/c45-lower) — Using L. Eriksson’s method and 71-prime modulus L_4S with Selberg’s constant 8 gives d(A) ≥ 0.11140885. The Rust engine and a separate Python evaluator use the same 32,768 final cells.
-- [Upper bound (v1.2.0)](https://github.com/fortunto2/romanoff-c45/tree/v1.2.0/certs/c45-51-profile) — The 51-prime base uses A. LaVerdi’s units. Averaging 400 of them with the exact base profile modulo 4 gives S ≤ 0.489261643730, hence C₄₅ < 0.48926165.
+- [Upper bound (v1.2.0)](https://github.com/fortunto2/romanoff-c45/tree/v1.2.0/certs/c45-51-profile) — Averaging 400 units from the augmented LaVerdi construction against the exact profile of the 51-prime base modulo 4 gives S ≤ 0.489261643730, hence C₄₅ < 0.48926165.
 - [60 primes](https://github.com/fortunto2/romanoff-c45/blob/main/cert-60.json) — C₄₅ < 0.489439341500339. Its certified rational sum is S = 0.48943934150033801424898548473662841367116705104822…
 - [54 primes](https://github.com/fortunto2/romanoff-c45/blob/main/cert.json) — C₄₅ < 0.489481743486002.
 - [52 primes](https://github.com/fortunto2/romanoff-c45/blob/main/cert-52.json) — C₄₅ < 0.489507858991149.
@@ -27,7 +29,9 @@ Index of all results: https://github.com/fortunto2/discovery-lab-results
 
 ## Citation and table
 
-- [Citation file](https://github.com/fortunto2/romanoff-c45/blob/v1.3.0/CITATION.cff) · [Zenodo archive, all versions](https://doi.org/10.5281/zenodo.24796676) · [Tao’s 45a page](https://teorth.github.io/optimizationproblems/constants/45a.html) · [Patankar’s 21-prime base](https://github.com/teorth/optimizationproblems/pull/281)
+- [Romanoff’s constant, upper and lower bounds](https://doi.org/10.5281/zenodo.25206004)
+
+- [Citation file](https://github.com/fortunto2/romanoff-c45/blob/v1.5.0/CITATION.cff) · [Zenodo archive, all versions](https://doi.org/10.5281/zenodo.24796676) · [Tao’s 45a page](https://teorth.github.io/optimizationproblems/constants/45a.html) · [Patankar’s 21-prime base](https://github.com/teorth/optimizationproblems/pull/281)
 
 ## Related repositories
 

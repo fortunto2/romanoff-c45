@@ -1,0 +1,844 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amssymb,booktabs,hyperref,enumitem,microtype}
+\usepackage[hyphens]{xurl}
+\usepackage[T1]{fontenc}
+% Scale the extension font for scripts as in the profile calculation.
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\hypersetup{hidelinks}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\ord}{ord}
+\newcommand{\LoThree}{0.07475736}  \newcommand{\PlaThree}{0.073588}
+\newcommand{\LoFive}{0.08183368}   \newcommand{\PlaFive}{0.081702}
+\newcommand{\LoSix}{0.05775533}    \newcommand{\PlaSix}{0.057118}
+\newcommand{\LoSeven}{0.06132869}  \newcommand{\PlaSeven}{0.060297}
+\newcommand{\LoTen}{0.05615393}    \newcommand{\PlaTen}{0.056825}
+
+\title[Bounds for the density of $p+b^k$]{Upper and lower bounds for the density of the integers $p+b^k$
+for $b=3,5,6,7,10$}
+\author{Rustam Salavatov}
+\address{SuperDuperAI Corp. (a public benefit corporation), USA}
+\urladdr{ORCID: \url{https://orcid.org/0009-0002-1620-1897}}
+\date{Version 2, 14 December 2026}
+
+\begin{document}
+\emergencystretch=3em
+\raggedbottom
+
+\begin{abstract}
+Let \(A_b\) be the set of all integers \(p+b^k\) with \(p\) prime and \(k\ge0\).
+We measure densities among all positive integers.
+For \(b=3,5,6,7,10\) we improve our previous upper bounds on the upper
+density of \(A_b\) using the same primes. For example, the bound for
+\(b=5\) falls from \(0.37274159\) to \(0.37249070\).
+We condition on exponent shifts relative to a fixed group of primes.
+We extend LaVerdi's gcd criterion to include this group and prove a
+converse for survivor counts. Explicit examples prove strict improvement
+over scalar averaging for all five bases. We retain the second-moment
+lower bounds from the v1.4.0 certificates. They exceed Planitzer's printed values for
+\(b=3,5,6,7\). For \(b=10\) his printed value is higher.
+\end{abstract}
+
+\maketitle
+
+\section{Results}
+For an integer \(b\ge2\) put \(A_b=\{p+b^k:p\text{ prime},\ k=0,1,\ldots\}\).
+Write \(\underline d(A)\) and \(\overline d(A)\) for the liminf and
+limsup of \(|A\cap[1,N]|/N\), respectively. Romanoff~\cite{Rom34} proved
+\(\underline d(A_b)>0\). At the other end, primes dividing \(b\) or
+\(b-1\) give the elementary cap
+\[
+ \overline d(A_b)\le c_b=\varphi(W_b)/W_b,\qquad W_b=\operatorname{rad}(b(b-1)).
+\]
+For the bases in the order below these caps are \(1/3,2/5,4/15,2/7,4/15\).
+
+\noindent\textbf{Upper bounds.}
+The last column gives our new ceilings. In each row \(\overline d(A_b)\)
+is strictly less than the displayed paired bound. Version 1 of these bounds was released
+as certificates only, in \texttt{romanoff-c45} v1.4.0~\cite{PBKv1}.
+
+The first two columns of bounds quote LaVerdi's project~29~\cite{LaV26b}\footnote{For \(b=6,7,10\), the parity modulus
+\(W(b)\) in \cite[\S2]{LaV26b} alone gives the weaker caps \(1/3,3/7,2/5\).
+The comparators in \cite[Table~1]{LaV26b} are \(4/15,2/7,4/15\), respectively.
+These equal \(\varphi(W)/W\) for \(W=\operatorname{rad}(b(b-1))\),
+obtained by also excluding the class one modulo each prime dividing \(b-1\)
+(the order-one obstruction in \cite[\S2]{LaV26b}). We quote the certified
+figures in his table. His certificates are trusted, unchecked here.}
+and our v1.4.0 release. The last two round the
+outputs of \texttt{rs/replay.sh} upward to eight decimal places.
+\begin{center}\small
+\begin{tabular}{rrrrr}
+\toprule
+\(b\)&LaVerdi&v1.4.0&Same units, \(m=12\)&Paired units\\
+\midrule
+3&0.3332490&0.33321556&0.33318803&0.33318800\\
+5&0.3735175&0.37274159&0.37249152&0.37249070\\
+6&0.2624690&0.26225350&0.26222183&0.26222067\\
+7&0.2847725&0.28465771&0.28460746&0.28460728\\
+10&0.2570565&0.25691972&0.25680454&0.25680440\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two new columns follow from the profile inequality in
+Section~\ref{sec:upper} and the outward rounding in Section~\ref{sec:eval}.
+Both runs use the v1.4.0 primes and retain shifts on two units
+modulo \(\gcd(d,12)\) for order \(d\). The last column also pairs
+some remaining units. A scalar bound covers all omitted base mass.
+The margins over v1.4.0 include rounding effects.
+We make no claim of optimality or current priority.
+
+\clearpage
+\noindent\textbf{Lower bounds.}
+Section~\ref{sec:lower} gives the following bounds for the lower density.
+We compare them with the values printed in Planitzer's Table~5.1~\cite{Pla15}.
+\begin{center}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+\(b\) & 3 & 5 & 6 & 7 & 10\\
+\midrule
+\(\underline d(A_b)\ge\) & \LoThree & \LoFive & \LoSix & \LoSeven & \LoTen\\
+Planitzer & \PlaThree & \PlaFive & \PlaSix & \PlaSeven & \PlaTen\\
+\bottomrule
+\end{tabular}
+\end{center}
+For \(b=10\) our bound is below the printed value. Remark~\ref{rem:pla}
+reconstructs the calculation and explains the role of pairs of exponents
+in a single surviving residue class.
+
+\paragraph{Changes from the v1.4.0 certificate release.}
+Both new columns improve all five upper bounds of~\cite{PBKv1}
+using the same primes. In place of scalar averaging on two units,
+we condition on their shifts modulo divisors of twelve. The paired
+column also groups some of the remaining units in pairs.
+Theorems~\ref{th:chain} and~\ref{th:overlap} give the comparison and
+the criterion for preserving every count. Corollary~\ref{cor:strict}
+gives separate witnesses modulo four. Section~\ref{sec:eval} describes
+the evaluation and Section~\ref{sec:checks} the profile tests.
+The five lower bounds, their certificates (Table~\ref{tab:low})
+and the comparison with Planitzer are unchanged.
+
+\subsection{Prior work} Gugg and Ledoan (unpublished, quoted in~\cite{Pla15}) gave $\underline d(A_3)\ge0.0012596$.
+Planitzer~\cite[Theorem~5.1.1]{Pla15} adapted the method of Elsholtz and Schlage-Puchta~\cite{ESP18} (then a 2012 preprint) to a general base, with
+residues modulo $b^m-1$, and obtained lower bounds for $\underline d(A_b)$, $b=3,\dots,18$. Madritsch and
+Planitzer~\cite{MP15} gave an explicit lower bound in Rieger's number-field version of Romanoff's theorem.
+For the rational field it gives a much smaller constant. LaVerdi~\cite{LaV26b}
+gave certified upper bounds below $c_b$. For $b=2$ see the bounds listed in~\cite{Tao}.
+
+The upper argument uses Erd\H{o}s' covering method. For its development
+in base two see Habsieger and Roblot~\cite{HR06},
+Giraudin~\cite{Giraudin-up}, LaVerdi~\cite{LaV26} and~\cite{Sal26}.
+The unit construction and fixed-point averaging of v1.4.0 follow
+LaVerdi~\cite{LaV26,LaV26b}.
+
+For upper bounds, separate a fixed group of primes (the \emph{base})
+from disjoint groups called \emph{units}. A hit at a prime of order
+\(d_i\) excludes an exponent class \(e_i\bmod d_i\).
+LaVerdi \cite[\S3]{LaV26b} already uses residue profiles to combine base
+groups by CRT. For coupled primes of order \(d\ell\) with
+\((d,\ell)=1\), he retains the component modulo \(\ell\) and
+averages over the complementary component \cite[\S4.2]{LaV26b}.
+Giraudin's averaging lemma~\cite{Giraudin-up} in LaVerdi's translation-orbit
+form~\cite[\S4.3]{LaV26b} averages simultaneous translations of the hits within
+a unit. The resulting survival fraction is independent of the base
+exponent. In the proposition following that lemma LaVerdi observes that, for the
+hit indices \(H\), the size of the union of excluded classes depends
+on each \(e_i\) only modulo
+\(\lcm_{j\in H\setminus\{i\}}\gcd(d_i,d_j)\).
+He also gives the mixed-pair formula used below.
+
+Our \(C_{45}\) work \cite[\S2.2]{C45paper} (S2026c in~\cite{Tao}) retained the shift relative to
+the base profile modulo four for \(b=2\). Here we order the conditional
+bounds by divisibility of the retained shifts, for any \(b\) and
+any profile modulus dividing the full period. We include overlaps
+with the fixed base and prove necessity for uniform preservation of
+counts with actual prime hits. We give five strictness witnesses and
+two improved numerical bounds per base. The paired column applies
+Giraudin's averaging lemma in LaVerdi's translation-orbit form
+\cite{Giraudin-up,LaV26b} to regrouped units.
+
+\paragraph{Notation.}
+Symbols are local to each section. In the strictness proof \(y\)
+is a fraction, whereas in Section~\ref{sec:eval} it is the numerator
+of an effective count. Section~\ref{sec:lower} defines \(f,P,l,\theta,L\)
+independently of the upper argument. The symbols \(B(g)\), \(B\)
+and \(B_g\) denote an averaged upper bound, a rounded prefix sum
+and a series in the lower bound, respectively.
+
+\section{The upper bound}\label{sec:upper}
+
+\subsection{The profile inequality}
+A scalar average records how many exponents survive. A profile also
+records where they survive. If a unit excludes mostly residues where
+the base has few survivors, translating that unit can change the count
+substantially. We average only over translations with prescribed residues.
+
+
+Write \(W=W_b\) and \(c=c_b\).
+Partition a finite set of primes outside \(W\) into a base
+\(\mathcal P_0\) and units \(\mathcal P_1,\ldots,\mathcal P_n\).
+Write \(M_i=\prod_{q\in\mathcal P_i}q\), \(M=\prod_iM_i\).
+Take \(D_i>0\) divisible by every \(\ord_q b\) in part \(i\),
+\(T_0=D_0\), \(T=\lcm_i D_i\). Empty products and empty least
+common multiples are one. Set
+\[
+ \kappa=\frac{M}{\varphi(M)T\log b},\qquad f(x)=\min(c,\kappa x).
+\]
+For uniform \(a\bmod M\) write \(a_i=a\bmod M_i\). Use the sets
+\[
+ R=\{r\bmod T:(a_0-b^r,M_0)=1\},\qquad
+ E_u=\{x\bmod D_u:(a_u-b^x,M_u)>1\}\quad(1\le u\le n).
+\]
+Here parentheses denote gcd. All exponent sets are extended periodically.
+Set
+\[
+X(t)=\sum_{r\in R}\prod_{u=1}^n\ind_{r-t_u\notin E_u},\qquad \nu(a)=X(0).
+\]
+
+Choose \(m\mid T\) and \(g_u\mid\gcd(D_u,m)\). Independently of \(a\)
+draw independent uniform \(t_u\bmod D_u\), and set \(z_u=t_u\bmod g_u\).
+Define
+\begin{align*}
+ P_s&=\#\{r\in R:r\equiv s\pmod m\},\\
+ V_u(s,z_u)&=1-\frac{g_u}{D_u}
+       \#\{x\in E_u:x\equiv s-z_u\pmod {g_u}\},\\
+ Y_g&=\sum_{s\bmod m}P_s\prod_{u=1}^n V_u(s,z_u),
+ &B(g)&=\E f(Y_g).
+\end{align*}
+Equivalently sum over \(r\in R\) with \(s=r\bmod m\). For fixed
+\(g\), any common multiple \(m\mid T\) of the \(g_u\) gives the same sum.
+
+\begin{theorem}\label{th:chain}
+The profile sum \(Y_g\) equals \(\E[X(t)\mid a,z]\) exactly.
+If \(h_u\mid g_u\) for every unit, then
+\[
+ \overline d(A_b)\le \E f(\nu(a))\le B(g)\le B(h)\le
+ B(\mathbf 1)=
+ \E f\left(|R|\prod_u(1-|E_u|/D_u)\right).
+\]
+The finite comparisons starting at \(\E f(\nu(a))\) hold for
+any finite real-valued concave function on \([0,T]\).
+\end{theorem}
+
+\begin{proof}
+As in \cite[\S2]{LaV26b} with the cap of~\cite{PBKv1}, discard \(k=0\) and
+\(p\mid MW\), contributing at most \(\pi(N)+O_{M,W,b}(\log N)=o(N)\)
+integers. A representation avoids zero modulo each prime dividing
+\(b\) and one modulo each prime dividing \(b-1\). Thus exactly
+\(\varphi(W)\) classes modulo \(W\) pass these tests. By the Chinese
+remainder theorem (CRT), each \(a\bmod M\) has at most
+\(cN/M+O_W(1)\) candidates.
+
+Each of its \(\nu(a)\) surviving exponent classes contributes at most
+\(\log N/(T\log b)+O(1)\) exponents. For each, the prime number
+theorem in fixed progressions bounds the primes up to \(N\) in the
+reduced class \(a-b^k\bmod M\) by \((1+o(1))N/(\varphi(M)\log N)\).
+Hence at most \((N/M)(\kappa\nu(a)+o(1))\) representations occur.
+Take the smaller bound, sum over \(a\), divide by \(N\) and take
+the limsup.
+
+By CRT the \(a_i\) are independent and uniform. Multiplying \(a_u\)
+by \(b^{t_u}\) permutes residues and translates \(E_u\) by \(t_u\).
+Thus \(X(t)\) has the law of \(\nu(a)\). Given \(a,z\), the shifts
+are independent and uniform on their lifts. At each \(r\equiv s\bmod m\),
+\(r-t_u\) visits every lift of \(s-z_u\bmod g_u\) once. The chance
+of missing \(E_u\) is \(V_u(s,z_u)\). Multiply and sum to get \(Y_g\).
+Averaging over \(z\) with its residues modulo \(h\) fixed gives
+\(Y_h\) by the tower property. Conditional Jensen proves the chain.
+\end{proof}
+
+At \(g=\mathbf1\) this recovers the unit averaging of
+Giraudin~\cite{Giraudin-up} and LaVerdi~\cite[\S4.3]{LaV26b}.
+Retaining just one coprime component of a single hit gives
+LaVerdi's partial average~\cite[\S4.2]{LaV26b}.
+For \(m\mid T_0\) we may count survivors modulo
+\(T_0\) instead of \(T\) by dividing \(P_s\) by \(T/T_0\) and
+multiplying \(\kappa\) by the same factor.
+
+\subsection{The lossless modulus}
+The sufficiency argument is the CRT dependence in \cite[\S4.3]{LaV26b}
+with the base included as a part of shift zero. We ask when the
+retained residues suffice \emph{uniformly} over all configurations.
+\begin{theorem}\label{th:overlap}
+Define
+\[
+ L_u=\lcm_{0\le i\le n,\ i\ne u}D_i,\quad
+ G_u=\gcd(D_u,L_u),\qquad
+ m_*=\lcm_{0\le i<j\le n}\gcd(D_i,D_j).
+\]
+Keeping \(g_u=G_u\) gives \(Y_g=X(t)\) pointwise. The smallest
+common profile modulus implementing these residues is \(m_*\), with
+\(\gcd(D_u,m_*)=G_u\).
+If each \(D_i\) is the lcm of the orders in its part, then
+\(Y_g=X(t)\) for every \(a,t\) if and only if \(G_u\mid g_u\)
+for all \(u\). The same equivalence holds for arbitrary periods
+when equality is required for every choice of periodic excluded
+sets and every shift.
+\end{theorem}
+
+\begin{proof}
+Changing \(t_u\) by any multiple \(\delta\) of \(G_u\)
+preserves the count. CRT gives \(v\equiv0\bmod L_u\) with
+\(v\equiv\delta\bmod D_u\). Translation by \(v\) compensates for
+this change and fixes every other test, including the base. Thus
+\(X\) is constant on each fiber when \(G_u\mid g_u\) for all units.
+This works for arbitrary periodic sets. By prime valuations,
+\(G_u=\lcm_{i\ne u}\gcd(D_i,D_u)\), so \(\lcm_{u\ge1}G_u=m_*\).
+Every pairwise gcd divides \(L_u\), giving \(\gcd(D_u,m_*)=G_u\).
+
+Conversely, if \(G_u\nmid g_u\), some prime power dividing \(D_u,D_i\)
+for \(i\ne u\) fails to divide \(g_u\). For exact order lcms choose
+one prime in each of these parts whose order contains that power.
+Call the orders \(d,e\). Set \(a=1\) at those primes and zero at all
+others by CRT. The only exclusions at zero shifts are the classes zero
+modulo \(d,e\), whose intersection has size \(T/\lcm(d,e)\).
+Changing only \(t_u\) to \(g_u\) makes them disjoint since
+\(\gcd(d,e)\nmid g_u\). This changes \(X\) inside one fiber, even
+for \(i=0\). For arbitrary sets take these exclusions with
+\(d=D_u,e=D_i\).
+\end{proof}
+
+For instance, with \(b=2\), base prime \(7\) and sole unit prime
+\(73\), the periods are \(3,9\). For \(a=1\) the base removes the
+multiples of three. Unit shifts \(0,1,3\) give counts \(6,5,6\)
+modulo nine. Thus the base alone can force \(m_*=3\).
+The criterion concerns counts. The cap can hide their variation.
+
+\subsection{Strictness on the five published partitions}
+
+\begin{lemma}\label{lem:strict}
+Let \(h_u\mid g_u\) for every unit. For the capped \(f\),
+\(B(g)<B(h)\) if and only if on some
+positive-probability fiber of \((a,t\bmod h)\) the finer means
+\(Y_g\) take values strictly on both sides of \(c/\kappa\).
+\end{lemma}
+\begin{proof}
+On a fixed fiber let \(U=\kappa Y_g-c\) and write \(U_+,U_-\)
+for its positive and negative parts, both nonnegative. From
+\(f(Y_g)=c-U_-\), the coarse payoff minus the mean fine payoff
+is \(\E U_- - (\E U)_-=\min(\E U_-,\E U_+)\), with expectations
+on that fiber. Average this nonnegative difference.
+\end{proof}
+
+\begin{corollary}\label{cor:strict}
+For each of the five partitions of v1.4.0~\cite{PBKv1}, retaining modulo four
+on just the unit containing the prime \(q\) below strictly improves
+the exact scalar average \(B(\mathbf 1)\). In particular this holds
+with \(g_u=\gcd(4,D_u)\) on every unit.
+\end{corollary}
+\begin{proof}
+The selected primes are exactly those below \(10^6\) outside \(W\).
+All prime divisors of \(W\) here are below that cutoff. The critical
+surviving fraction is therefore
+\[
+ \theta_b=\frac{c}{\kappa T}=\log b
+ \prod_{p<10^6,\ p\ {\rm prime}}(1-1/p).
+\]
+In the next table \((p,j)\) means \(a=b^j\bmod p\) at a base
+prime. Set \(a=1\bmod q\) at the specified additional prime and
+\(a=0\) at every unlisted selected prime. The entries are simultaneous
+CRT conditions with positive probability. The last column gives the
+base survivors in a period \(l\) of the active base tests.
+\begin{center}
+\small
+\begin{tabular}{rrlrl}
+\toprule
+\(b\)&\(q\)&Base hits \((p,j)\)& \(l\)& Survivors\\
+\midrule
+3&41&\((13,0),(5,0),(7,1),(757,8),(73,10),(19,11),(37,5)\)&36&\(2,14\)\\
+5&313&\((3,0),(31,1),(13,3),(7,3)\)&12&\(5\)\\
+6&1297&\((7,0),(43,2),(37,3),(31,3)\)&12&\(1\)\\
+7&1201&\((19,0),(5,3),(43,4),(37,8),(1063,7),(13,2),(181,8)\)&36&\(1,5,13,29\)\\
+10&73&\((11,0),(37,2),(101,3)\)&12&\(1,9\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a direct check remove \(j\bmod\ord_p b\) from \(0,\ldots,l-1\)
+for each pair. In each row \(b^4=-1\bmod q\), so the additional
+order is eight. All the base survivors are in one class modulo four.
+With \(y=|R|/T\), the retained conditional fraction \(Y_g/T\)
+is \(y/2\) on the matching shift class and \(y\) on the other three.
+Indeed, the only active unit hit is one class modulo eight. Among
+lifts of a matching shift modulo four exactly half hit. Other
+primes in that unit have empty hit sets.
+
+\begin{center}
+\begin{tabular}{rccc}
+\toprule
+\(b\)&\(y/2\)& Enclosure of \(\theta_b\)&\(y\)\\
+\midrule
+3&\(1/36\)&\((0.04464563,0.04464564)\)&\(1/18\)\\
+5&\(1/24\)&\((0.06540467,0.06540468)\)&\(1/12\)\\
+6&\(1/24\)&\((0.07281389,0.07281390)\)&\(1/12\)\\
+7&\(1/18\)&\((0.07907830,0.07907831)\)&\(1/9\)\\
+10&\(1/12\)&\((0.09357293,0.09357294)\)&\(1/6\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here is a reproducible integer verification of the enclosures
+(\texttt{witness.rs}). With \(x=(b-1)/(b+1)\), integration of the
+geometric series for \(2/(1-x^2)\) from zero to \(x\) gives
+\[
+ 0\le \log b-2\sum_{j=0}^{99}\frac{x^{2j+1}}{2j+1}
+ \le \frac{2x^{201}}{201(1-x^2)} .
+\]
+At scale \(10^{15}\) round each division down for the lower
+endpoint and up for the upper. Start with \(x\), multiply by the
+exact rational \(x^2\) at each step and add the tail only to the
+upper endpoint. Multiply by \((p-1)/p\) for each sieved prime below
+\(10^6\) with the same rounding. Positivity preserves enclosure.
+Now \(y/2<\theta_b<y\) in every row, so Lemma~\ref{lem:strict}
+and Theorem~\ref{th:chain} apply.
+\end{proof}
+
+Each specified \(a\) has weight \(1/M\). This proves strictness
+without explaining the decimal gains. For \(b=6,7\) the runs below
+retain different units from those in the witnesses. For these bases
+the paired replay gives the following comparisons at the same
+\(K=14\), from \texttt{scalar\_up} to \texttt{upper}, respectively:
+\[
+ 0.262252375906 > 0.262220664927,\qquad
+ 0.284657547874 > 0.284607275796 .
+\]
+These are strict improvements in the computed upper bounds.
+Comparing two outward bounds alone cannot prove strictness for
+the corresponding exact expectations.
+
+\section{How the ceilings are computed}\label{sec:eval}
+\paragraph{Parameters and controls.}
+The first four columns below give the controls in \texttt{check.py},
+with both decimal columns rounded up. The binary row recombines
+the S2026c certificate~\cite{Sal26}. The other rows use scalar averaging (\(m=1\)) in~\cite{PBKv1}.
+The last columns specify the new runs. Each listed order selects a
+unique unit. The limit counts pairs of base profiles per join, in
+millions. The final column counts disjoint pairs of scalar units.
+\begin{center}
+\small
+\begin{tabular}{rrrrcrr}
+\toprule
+\(b\)&\(T_0\)&Control (12 places)&Ceiling&Orders&Limit&Pairs\\
+\midrule
+2&65520&0.489261643730&0.48926165&---&---&---\\
+3&720720&0.333215553623&0.33321556&\(8,42\)&3&56\\
+5&720720&0.372741584097&0.37274159&\(8,42\)&3&53\\
+6&65520&0.262253497926&0.26225350&\(40,60\)&2&49\\
+7&720720&0.284657708502&0.28465771&\(24,40\)&3&50\\
+10&720720&0.256919714557&0.25691972&\(8,21\)&3&46\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Unit laws.}
+The five fixed groups have \(23,25,21,24,24\) primes in table order.
+Group the other primes below \(10^6\) outside \(W\) by order \(d\).
+If \(d\) is prime and \(d\nmid T_0\), keep the whole group as one unit.
+Otherwise, for \(d\le200\) split the primes in increasing order into
+consecutive groups of three, allowing a shorter last group. For larger
+orders in this remaining case use singletons.
+
+Use Theorem~\ref{th:chain} with \(m=12\mid T_0\), \(g_u=\gcd(D_u,12)\)
+for the two selected units and \(g_u=1\) elsewhere. Within each
+original unit all primes have the same order \(d\). At a prime \(q\)
+there are \(q-d\) inactive residues and one choice for each hit
+class. Given \(k\) occupied classes, the next prime leaves \(k\)
+unchanged in \(q-d+k\) ways and increases it in \(d-k\) ways.
+By symmetry the \(k\)-set is uniform. For a selected unit with
+\(g=\gcd(d,12)\), the translated class counts \(j_s\) modulo \(g\)
+therefore have probabilities
+\[
+ \frac{\prod_{s\bmod g}\binom{d/g}{j_s}}{\binom d k},
+ \qquad \sum_s j_s=k .
+\]
+Repeat \(1-gj_s/d\) to twelve coordinates and take the independent
+product for the two units. The scalar version uses \(1-k/d\).
+
+\paragraph{Paired units.}
+The paired calculation applies Giraudin's averaging lemma in LaVerdi's
+translation-orbit form~\cite{Giraudin-up,LaV26b} to the union of two units,
+with a further Jensen average in some cases. Greedily match
+remaining units of orders \(d,e\le200\) with \(r=\gcd(d,e)>1\),
+ranking by the single-hit contribution to variance.
+When each occupies one class, the relative difference modulo \(r\)
+indexes the orbits of these two classes. It is uniform, so CRT gives the mixed-pair
+formula of \cite[\S4.3]{LaV26b}, even if several hits coincide on either side.
+The classes meet with probability \(1/r\), adding \(r/(de)\)
+to the disjoint survival fraction \(1-1/d-1/e\).
+For other counts \(i,j\), average also over relative position.
+Independent translations leave each exponent alive with probability
+\((1-i/d)(1-j/e)\), so replacing the joint fraction by this mean
+gives an upper bound by concavity. Thus the paired result bounds
+\(B(g)\) for the regrouped partition. Each prime occurs once.
+
+\paragraph{Base profiles.}
+Count excluded sets in each group by adjoining primes successively.
+At prime \(q\) of order \(d\), each hit has weight one and
+inactivity has weight \(q-d\).
+Write \(P\) now for counts modulo \(T_0\), \(v=\sum_s P_s\).
+Starting at period \(U=12\), each new base group of period \(t\)
+satisfies \(\gcd(t,U)=\gcd(t,12)\). Given \(s\bmod12\), CRT thus
+pairs every compatible choice of survivors in exactly one class
+modulo \(\lcm(t,U)\). Repeat the group's counts modulo \(\gcd(t,12)\)
+to twelve coordinates, multiply coordinatewise and update \(U\).
+
+All 48 permutations \(s\mapsto us+j\), \(\gcd(u,12)=1\), preserve
+the laws of the remaining groups and selected unit vectors. Indeed,
+lift \(u\) to a unit modulo \(T\) by imposing residue one at prime
+divisors outside 12. The induced permutation of hit classes preserves
+their probabilities and fixes the inactive outcome. Hence one may use
+one representative per partial orbit and expand the next independent
+group uniformly over each of its orbits. At each join keep at most
+the indicated number of heaviest pairs before combining equal orbits.
+Discarding terms and rounding probabilities down give by induction
+retained masses \(p_P\) bounded by the true orbit masses.
+There is no renormalization.
+
+\paragraph{Accounting for omitted mass.}
+In the normalization modulo \(T_0\), use \(f\) with slope
+\(\kappa T/T_0\), as after Theorem~\ref{th:chain}.
+For a fixed profile \(P\) let \(D(P)=1-\E[f(Y_g)\mid P]/c\). Compute lower
+bounds \(J(P)\) using the two shifts and \(C(v)\) after averaging
+them out. Both bound \(D(P)\) from below by Theorem~\ref{th:chain}
+at fixed base. If \(n_v\) counts base residues with total \(v\), then
+\[
+ B(g)\le c\left(1-\sum_v\frac{n_v}{M_0}C(v)
+                -\sum_P p_P\bigl(J(P)-C(\textstyle\sum_s P_s)\bigr)_+
+         \right).
+\]
+Indeed the first sum covers the entire base law and the second uses
+only nonnegative improvements on retained mass. The program also
+checks \(\sum_{P:\sum_sP_s=v}p_P\le n_v/M_0\) in every bin.
+
+\paragraph{Outward rounding.}
+Both estimates use exact integer dot products. Write \(y/L\) for the
+effective count after the two units, \(L\) the product of their orders,
+and \(H\) for the remaining scalar product. The deficit is
+\((1-Hy/(L\tau))_+\) with \(\tau=T_0\theta_b\).
+Compute a lower endpoint \(\tau_0\) by flooring the 100-term series
+and prime product above at scale \(10^{26}\), then flooring \(T_0\)
+times that result at scale \(2^{38}\). This decreases the deficit.
+At scale \(F=2^{62}\) round masses down and scalar products up.
+Missing unit mass contributes zero deficit. In each scalar product
+cell replace the values by their weighted mean rounded up, using
+\(K=14\) bits for grouping (\(17\) in the scalar controls). This
+is safe even conditional on future factors since the deficit is
+convex and decreasing in the product.
+
+For any prefix of the sorted atoms \((h_i/F,w_i/F)\) (value, mass),
+write \(A=\sum w_i\) and \(B=\lceil\sum w_i h_i/F\rceil\).
+The resulting lower bound on the deficit in units of \(1/F\) is
+\((A-\lceil B/(L\tau_0)\rceil y)_+\).
+The sum of positive parts dominates the positive part of any partial
+sum. The nearest integer \(v'\) to \(y/L\) only selects the
+prefix \(h_i v'\le F\tau_0\).
+Saturation on slope-product overflow yields zero since \(A\le F\).
+In the prefix test the operands satisfy \(h_i\le F\) and \(v'\le T_0\le720720<2^{20}\),
+so \(h_i v'2^{38}<2^{120}\). Also \(B\le F\), hence
+\(B2^{38}\le 2^{100}\). Each fixed-point weighted sum has total
+weight at most \(F\) and values at most \(F\), giving the bound
+\(F^2=2^{124}\). The evaluator checks \(h_i\le F\) and
+\(FT_0<2^{120-38}\) before the prefix test. The bound on \(B\)
+follows from the checked prefix sum \(\sum w_i h_i\le F^2\).
+Release builds enable overflow checks. Histogram sums and final
+ceiling divisions use arbitrary precision. For each of the ten runs,
+the upper estimate rounded up to twelve decimal places is strictly
+below the corresponding eight-place ceiling in Section~1. This
+justifies the strict inequalities even after rounding.
+
+\section{The lower bound}\label{sec:lower}
+
+\subsection{The inequality}
+Let $l$ be an odd squarefree integer coprime to $b$ (primes dividing $b-1$ are allowed; they have order $1$),
+$P=\ord_lb$, and for $k\bmod l$ let $U_k=\{a\bmod P:\gcd(b^a-k,l)=1\}$, $s_k=|U_k|$ and
+$S_{k,g}=\#\{(a,a')\in U_k^2:a\equiv a'\ (g)\}$. We count representations $n=p+b^a$ with $a\ge1$ only, which can
+only lower the bound. Let $r(n)$ be their number, $L=\lfloor\log_bN\rfloor$. Applying the prime number theorem in
+progressions to $a\le L-\lceil\log_bL\rceil$ and the trivial bound $\pi(N)$ to the remaining $O(\log L)$ exponents,
+\[
+\frac1N\sum_{\substack{n\le N\\ n\equiv k\,(l)}}r(n)\to\frac{s_k}{P\varphi(l)\log b}.
+\]
+For the pairs, $h=b^{a'}-b^a$ is even for every $b$, every odd prime $p\mid b$ divides $h$ (both exponents are
+$\ge1$) and not $l$, and an odd prime $p\nmid lb$ divides $h$ if and only if $\ord_pb\mid a'-a$. So the odd part
+of the singular series of $h$, with the primes of $l$ removed, is $F_b\,S'(h)$ with
+$S'(h)=\sum f(m)$ over the squarefree $m$ with $(m,2lb)=1$ and $o_m\mid a'-a$ (notation below). We use the upper
+bound of Elsholtz and Schlage-Puchta~\cite{ESP18} for prime pairs $(p,p+h)$ in a class modulo $l$, with the
+Selberg constant $8$ and the twin-prime constant $C_0=\prod_{p>2}(1-(p-1)^{-2})$; we use
+$C_0<0.66016181584686958$ (the decimal expansion is~\cite{OEIS-twin}). The average of $S'(h)$ over the pairs
+$a\equiv r_1$, $a'\equiv r_2\pmod P$ is Tomar's Lemma~3.2~\cite{Tomar} with these modifications: for fixed $m$
+the conditions $a'-a\equiv r_2-r_1\pmod P$ and $o_m\mid a'-a$ are compatible only if $\gcd(o_m,P)\mid r_2-r_1$,
+and then fix $a'$ modulo $\operatorname{lcm}(P,o_m)$, which gives the main term with $g_m/o_m$,
+$g_m=\gcd(o_m,P)$; the error is at most $(L/P+1)\sum_{o_m<L}f(m)$, and since the odd primes of order below $L$
+divide $M_L=\prod_{t<L}(b^t-1)$,
+$\sum_{o_m<L}f(m)\le\prod_{p\mid M_L,\,p\text{ odd}}\frac{p-1}{p-2}\le C_0^{-1}\frac{M_L}{\varphi(M_L)}\ll\log L$,
+so the error is $O(L\log L)=o(L^2)$, and after the factor $N/\log^2N$ of the prime-pair bound it contributes
+$o(N)$. Here $1\le a\ne a'\le L$ (the term $r(r-1)$ has no diagonal), and the pair bound is applied with $(8+\varepsilon)$,
+uniformly in $h$, after which $\varepsilon\to0$. Pairs with $a$ or $a'$ outside $U_k$ modulo $P$ force a prime of $l$
+to be the prime $p$, so they contribute $O(L^2)=o(N)$. Together
+\[
+\limsup_{N\to\infty}\frac1N\sum_{\substack{n\le N\\ n\equiv k\,(l)}}r(n)(r(n)-1)
+\le\frac{8C_0F_b}{\varphi(l)P^2\log^2b}\prod_{q\mid l}\frac{q-1}{q-2}\;\mathcal Q_k,
+\qquad F_b=\prod_{\substack{p\mid b\\ p\text{ odd}}}\frac{p-1}{p-2},
+\]
+with $\mathcal Q_k=\sum_{g\mid P}B_gS_{k,g}$ and
+\[
+B_g=\sum_{\substack{m\text{ odd squarefree},\ (m,lb)=1\\ \gcd(o_m,P)=g}}\frac{g\,f(m)}{o_m},\qquad
+o_m=\ord_mb,\quad f(m)=\prod_{p\mid m}\frac{1}{p-2},\quad o_1=f(1)=1.
+\]
+Here $F_3=F_6=2$, $F_5=F_{10}=4/3$, $F_7=6/5$; a prime dividing both $b-1$ and $l$ enters the product over $q\mid l$
+once and is excluded from $m$. The integer inequality $\mathbf1_{r>0}\ge\frac{2r}{j+1}-\frac{r(r-1)}{j(j+1)}$, for
+any integer $j\ge1$ chosen per class, then gives
+\begin{equation}\label{eq:low}
+\underline d(A_b)\ge\frac{1}{l\log b}\sum_{k}\Bigl[\frac{2}{j_k+1}\cdot\frac{P_{\rm lin}\,s_k}{P}
+-\frac{1}{j_k(j_k+1)}\cdot\frac{8C_0F_bP_{\rm quad}}{\log b}\cdot\frac{\mathcal Q_k}{P^2}\Bigr],
+\end{equation}
+with $P_{\rm lin}=\prod_{q\mid l}q/(q-1)$ and $P_{\rm quad}=\prod_{q\mid l}q/(q-2)$. This is Tomar's
+form~\cite[Proposition~4.2]{Tomar} of the inequality of Pintz~\cite{Pin06} and Elsholtz and
+Schlage-Puchta~\cite{ESP18}, with $\log2$ replaced by $\log b$ and the extra factor $F_b$; Planitzer's base-$g$
+version~\cite[\S5.1]{Pla15} has the same moments and the same factor (his $C_2(l,g)$). We re-derived them for
+the exponents $a\ge1$ used here. The $j_k$ are chosen in
+floating point; any choice is valid. The bound is then evaluated in exact rational arithmetic: inside the
+brackets $\log b$ is replaced by a rational lower bound and $C_0$ by the upper bound above, which can only lower the
+bracketed sum; the sum is checked to be positive, and only then is the outer $1/\log b$ replaced by its value at a
+rational upper bound for $\log b$. The numbers $B_g$ enter as upper bounds: the dynamic program of the next
+subsection enumerates its states exactly but accumulates their weights in floating point rounded upward.
+
+\subsection{The tail of the \texorpdfstring{base-$b$ analogue of $R_0$}{base-b analogue of R0}}
+Let $\mathcal D_b$ be the odd squarefree $m$ coprime to $b$, $\mathcal D_{lb}\subseteq\mathcal D_b$ those coprime to
+$lb$, and $\mathcal C\subseteq\mathcal D_b$ the products of primes $q<10^6$ with $\ord_qb\le300$ whose order lcm
+is at most $3\cdot10^5$. The dynamic program
+over lcm values bounds the contribution of $\mathcal C\cap\mathcal D_{lb}$ to each $B_g$ from above, and that of
+$\mathcal C$ to $R_0(b)$ from below by $R_{\mathcal C}^{\rm lo}$. The branches it stops (lcm above $3\cdot10^5$) are
+not in $\mathcal C$, so $\theta$ covers them; a bound for their total,
+$\frac{\Delta P}{3\cdot10^5}\prod_{q}(1+f(q))$ over the tracked primes $q\nmid l$, with $\Delta$ the stopped mass,
+is added to $B_1$ as well, which only lowers the bound. With
+\[
+R_0(b)=\sum_{m\in\mathcal D_b}\frac{f(m)}{\ord_mb},\qquad
+\sum_{m\in\mathcal D_{lb}\setminus\mathcal C}\frac{f(m)}{o_m}\le\sum_{m\in\mathcal D_b\setminus\mathcal C}\frac{f(m)}{o_m}
+\le R_0(b)^{\rm up}-R_{\mathcal C}^{\rm lo}=:\theta,
+\]
+the untracked part of $\mathcal Q_k$ is $\sum_{g\mid P}g\alpha_gS_{k,g}$ with $\alpha_g\ge0$ and
+$\sum_g\alpha_g\le\theta$. Since $gS_{k,g}\le Ps_k$ (and $S_{k,P}=s_k$), it is at most $P\theta s_k$. The bound
+is linear in $(\alpha_g)$, so the code evaluates it exactly at every vertex $\alpha=\theta e_g$ of this simplex and
+takes the smallest value. Since in every class the coefficient of $\alpha_g$ in $\mathcal Q_k$ is at most that of $\alpha_P$ (and $\mathcal Q_k$ enters~\eqref{eq:low} with a negative sign), the
+minimum is at $g=P$, as it is in every run; the other vertices are a consistency check.
+
+We bound $R_0(b)$ from above with Eriksson's decomposition~\cite{Eriksson}: products of primes below $X=3\cdot10^7$
+of order at most $300$ (exact lcm dynamic program up to $3\cdot10^6$, with a bound for the stopped branches), one prime of larger order, two or more such
+primes, and an analytic tail for primes $\ge X$ that uses Rosser--Schoenfeld~\cite[Theorem~8]{RS62},
+Montgomery--Vaughan~\cite{MV73} and a bound for $\sum\varphi(t)/t$ over intervals. The initial product
+$M_{\rm cop}(X)=\prod_{3\le p<X,\,p\nmid b}(1+f(p))$ depends on $b$. Once this product is supplied, the only
+additional base-dependent estimate in the tail counts large primes of a given order $t$. Such a prime divides $\Phi_t(b)$ because it divides
+$b^t-1=\prod_{d\mid t}\Phi_d(b)$ and none of the $b^d-1$ with $d<t$. As $0<\Phi_t(b)\le(b+1)^{\varphi(t)}$ (each of
+the $\varphi(t)$ factors $|b-\zeta|$ is at most $b+1$), fewer than $\varphi(t)\log(b+1)/\log Y$ primes of order $t$
+exceed $Y>1$. For $b=2$ the sharper $\Phi_t(2)<2^{\varphi(t)+2}$ is used. Rounded up to six decimals,
+\begin{gather*}
+R_0(3)<1.232886,\quad R_0(5)<1.744151,\quad R_0(6)<1.585252,\\ R_0(7)<2.346304,\quad R_0(10)<2.342565;
+\end{gather*}
+the runs use the exact binary fractions of the data files.
+
+\subsection{The moduli}
+We take $l$ to be a product of primes $q\nmid b$ with $\ord_qb\mid120$ and evaluate~\eqref{eq:low} exactly over
+all classes $k\bmod l$ with our Rust enumerator of Tomar's Proposition~4.2 in base $b$ (patterns $U_k$ up to
+rotation, exact integer sums, rational evaluation).
+
+\begin{table}[ht]
+\caption{Lower-bound runs.}\label{tab:low}
+\begin{tabular}{@{}rlrl@{}}
+\toprule
+$b$ & $l$ & $P$ & $\underline d(A_b)\ge$ \\
+\midrule
+$3$ & $5\cdot7\cdot11\cdot13\cdot31\cdot41\cdot61\cdot73$ & $120$ & \LoThree \\
+$5$ & $3\cdot7\cdot11\cdot13\cdot31\cdot41\cdot61\cdot71$ & $60$ & \LoFive \\
+$6$ & $5\cdot7\cdot11\cdot13\cdot31\cdot37\cdot43\cdot101$ & $60$ & \LoSix \\
+$7$ & $3\cdot5\cdot11\cdot13\cdot19\cdot31\cdot41\cdot43$ & $120$ & \LoSeven \\
+$10$ & $3\cdot7\cdot11\cdot13\cdot31\cdot37\cdot41\cdot101$ & $60$ & \LoTen \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Comparison with Planitzer~\cite{Pla15}]\label{rem:pla}
+Planitzer takes $l=b^m-1$ ($m=12$ for $b=3$, $m=6$ for $b=5,6,7,10$). He states in his thesis~\cite[p.~32]{Pla15}
+that he follows the 2012 preprint of Elsholtz and Schlage-Puchta in taking $0.6601$ as an upper bound for $C_0$. After
+normalization by $\varphi(l)$ the bound~\eqref{eq:low} depends only on the odd squarefree part of $l$ (a prime power
+$q^e\mid l$ repeats the admissibility pattern of $q$), here $5\cdot7\cdot13\cdot73$, $3\cdot7\cdot31$,
+$5\cdot7\cdot31\cdot43$, $3\cdot19\cdot43$ and $3\cdot7\cdot11\cdot13\cdot37$. On the moduli for $b=3$ and $b=10$ our own
+evaluation gives $0.0736779$ and $0.0557816$. We also reconstructed his numerical procedure from the program
+listing~\cite[Appendix]{Pla15}, with his upper bounds for the singular-series sums~\cite[Tables~5.2--5.9]{Pla15}
+and his $C_0=0.6601$:
+\begin{center}
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+$b$ & $3$ & $5$ & $6$ & $7$ & $10$\\
+\midrule
+classes with $s_k=1$ & $0$ & $12$ & $48$ & $0$ & $1224$\\
+as in the listing & $0.0735888$ & $0.0817021$ & $0.0571189$ & $0.0602978$ & $0.0568251$\\
+with all pair terms & $0.0735888$ & $0.0793698$ & $0.0570216$ & $0.0602978$ & $0.0557802$\\
+Table~5.1 & $0.073588$ & $0.081702$ & $0.057118$ & $0.060297$ & $0.056825$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The classes are counted modulo the odd squarefree part (modulo $b^m-1$ there are $144$, $48$ and $11016$ for
+$b=5,6,10$). The second row truncated to six decimals is Table~5.1. The listing (\texttt{getDeltas}) credits a class with a
+single surviving exponent residue its full first moment, with no second-moment term; for classes with $s_k\ge2$ it
+includes the pairs $a\equiv a'\pmod m$, as his formula for $S^{(2)}$ does. Distinct exponents in one surviving
+residue class can still give several representations, for example $78238=113+5^7=78233+5$ in the class
+$118\bmod 651$, and similar examples exist for $b=6$ and $b=10$. We do not see a justification in the
+second-moment argument for omitting these pairs, and we would be glad to learn of one. This concerns the derivation
+and does not show that the printed density bounds are false. With $C_0<0.66016181584686958$ in place of $0.6601$
+($0.6601$ is below $C_0$, so it is not a valid upper bound), the decreases in the third row range from
+approximately $4.7\cdot10^{-6}$ to $6.1\cdot10^{-6}$. We claim improvements only over the printed values, for
+$b=3,5,6,7$; for $b=10$ our bound is above the third row (all pair terms) but below the second row and the printed value. The replay script is part of
+the code release (\texttt{planitzer\_replay.py}).
+\end{remark}
+
+\section{Checks}\label{sec:checks}
+\begin{enumerate}[leftmargin=*]
+\item \emph{Profile calculations.} Direct enumeration checks selected
+  v1.4.0 groups at \(g=2,3,4,6,12\). We test the group of period 18
+  at both 3 and 6. Smaller examples check CRT joins, the two-unit law and the
+  paired calculation. The evaluator rejects ambiguous, missing or
+  repeated orders. The replay checks all ten twelve-place upper estimates,
+  both new columns rounded up to eight places, the historical columns,
+  the controls, run parameters and ordered scalar comparisons.
+  The separate witness check compares both complete tables.
+\item \emph{Base $2$ in v1.4.0.} With $b=2$ the histogram program reproduced the published histogram of the certificate
+  \texttt{c45-51} of~\cite{Sal26} and an internal control histogram byte for byte. On the same input the base-$b$
+  and original base-$2$ lower-bound drivers agreed to all ten printed digits. The original driver is not included
+  in v1.4.0.
+\item \emph{Histograms.} Let \(\nu_0\) count base survivors modulo \(T_0\).
+  For all five v1.4.0 histograms \texttt{check\_moments.py} verified
+  the following identities independently of the dynamic program.
+  \[
+  \sum_a 1=M_0,\quad \sum_a\nu_0=T_0\varphi(M_0),\quad
+  \sum_a\nu_0^2=T_0\sum_{c\bmod T_0}\prod_{q\in\mathcal P_0}(q-2+[\ord_qb\mid c]).
+  \]
+  An earlier version of \texttt{upper.rs} reproduced all five histograms
+  byte for byte. Section~\ref{sec:inputs} describes
+  the surviving evidence for the five histograms. The v1.4.0 README lists
+  the SHA-256 digests of the five decompressed histograms. The v1.4.0 histogram
+  program and \texttt{upper.rs} both agreed with direct enumeration
+  over $a\bmod M$ on small prime sets for $b=2,3,5,6,7,10$, and the three dynamic-program modes agreed on shared inputs. Without units the evaluator
+  of v1.4.0 agrees with the brute-force sum to $10^{-38}$ for every $b$. With units it lies above it.
+\item \emph{Lower.} The enumerator agrees exactly with brute force on test moduli for $b=2,3,5,6,7,10$, including
+  primes of order $1$. For each $b$ a direct partial sum of $R_0(b)$ (prime factors below $400$, lcm of orders at most
+  $10^6$) lies below our upper bound. The analytic tail is enclosed a second time, in interval arithmetic (outward
+  rounding, $60$ digits) on the same grid, whose points are exact binary rationals; the grid conditions of the tail
+  lemmas are checked on the exact values, and the stored value lies above the upper end of the interval by
+  about $3.02\cdot10^{-12}$ to $6.50\cdot10^{-12}$ (\texttt{check\_delta.py}).
+\end{enumerate}
+
+\section{Inputs}\label{sec:inputs}
+
+\paragraph{Analytic inputs.}
+We take the following as trusted, unchecked here. We use the prime number
+theorem in fixed reduced progressions (including modulus one), CRT and
+finite Jensen. For the lower bounds we use the prime-pair sieve
+of~\cite{ESP18} with constant \(8\), the numerical upper bound
+\(C_0<0.66016181584686958\) from~\cite{OEIS-twin}, Tomar's Lemma~3.2
+and Proposition~4.2~\cite{Tomar}, and the decomposition of~\cite{Eriksson}
+with Rosser--Schoenfeld~\cite{RS62} and Montgomery--Vaughan~\cite{MV73}.
+Theorem~\ref{th:chain} derives the upper-density reduction and
+recovers the unit averaging of~\cite{Giraudin-up,LaV26b} at \(g=\mathbf1\).
+Section~\ref{sec:lower} derives the changes for general \(b\), including
+the factor \(F_b\) of~\cite[\S5.1]{Pla15} and the cyclotomic estimate.
+For the \(R_0(b)\) tail we recover the interval bound of~\cite{Eriksson}.
+Over \(w\) consecutive positive integers,
+\(\sum_t\varphi(t)/t\le\min\{w,c_{210}w+210\}\), where
+\(c_{210}=\prod_{p\mid210}(1-p^{-2})\).
+Keeping only factors \(1-1/p\) for \(p\mid\gcd(t,210)\) gives a majorant
+bounded by one with period \(210\) and mean \(c_{210}\) by CRT.
+The incomplete period contributes at most \(210\).
+
+\paragraph{Lower certificates.}
+We computed all \(R_0(b)\) bounds used here and verified them in v1.4.0.
+We retain its moduli and exact fractions. Full verification regenerated
+all six files and compared every field. Default verification trusts
+\texttt{alpha\_up}, \texttt{stop\_up}, \texttt{beta\_up} and
+\texttt{gamma\_up} for the finite sums. It checks the product, tails
+and total by rational bounds and the tails again by intervals.
+These inputs affect only the lower bounds.
+
+\paragraph{Comparisons.}
+We checked Planitzer's printed values against Table~5.1 of~\cite{Pla15}
+and replayed the listing with his tabulated inputs in Remark~\ref{rem:pla}.
+The original estimates in his tables are trusted, unchecked, for this
+comparison alone. His lower bounds do not enter ours.
+For LaVerdi~\cite{LaV26b} we used \texttt{alexanderlvdi/verified-results},
+project 29, \texttt{paper.tex}, commit \texttt{fbfaaf3} (7 December
+2026 UTC). We checked the caps in \S2, the profiles in \S3,
+the averages in \S\S4.2--4.3 and the five ceilings in Table~1 against
+that revision. Commit \texttt{14b3eae} changes only the paper's byline
+from Baku Research Group to Alexander LaVerdi. His numerical
+certificates are trusted, unchecked, for comparison only.
+
+\paragraph{Base data and scalar remainder.}
+We use \texttt{fortunto2/romanoff-c45} v1.4.0~\cite{PBKv1}, commit
+\nolinkurl{4fc216bb5f85ec62a382ce26aa85c7b166eedfad}.
+Under \texttt{certs/pbk/upper/certs/} each base supplies
+\texttt{base.txt}, \texttt{dp\_args.txt}, the seed histogram,
+settings, hashes and scalar output. The Rust replay regenerates
+primes, orders and same-order units, checks group membership and CRT
+joins, and compares SHA-256 hashes of prime lists, unit tables and
+histograms. It rebuilds the group laws with
+\texttt{romanoff::upper::run} in the version~2 file
+\nolinkurl{rs/romanoff/src/upper.rs}, pinned by \texttt{SHA256SUMS}.
+
+For the scalar remainder the replay trusts the stored bins. Hashes,
+moments and containment do not prove their counts. The v1.4.0 generator
+reproduced all five histograms byte for byte. For the independent Rust
+check reported in the v1.4.0 \texttt{certs/pbk/README.md}, only the first
+eight hexadecimal digits of each histogram digest survive in an unpublished
+log. We take that log as trusted, unchecked. All five prefixes match the
+hashes we recomputed on the decompressed files and checked against
+\texttt{SHA256SUMS}. The profile replay does not regenerate the bins.
+
+\paragraph{Controls.}
+The scalar controls use hash-checked \(K=17\) atoms from the release
+convolution. We reproduced the released evaluations with
+\texttt{upb.py} and checked their ceilings against \texttt{pbk-expected.json}.
+The binary control uses the profile modulo four of~\cite[\S2.2]{C45paper}
+and the certificate of~\cite{Sal26}. We verified the seed hash and
+recombined the binary64 parts of \texttt{vec\_400} in
+\texttt{certs/c45-51-profile/result.json} exactly as
+\(141020067608644857/2^{58}\). The cells and their rounding are
+trusted, unchecked. Neither these parts nor the scalar control atoms
+enter the ten new evaluations.
+
+\section*{Data and code}
+The lower-bound certificates, original scalar evaluations and base
+histograms are available at
+\url{https://github.com/fortunto2/romanoff-c45/tree/v1.4.0/certs/pbk}.
+From that release's root, unset \texttt{UPPER\_BASES} and run
+\verb|bash certs/pbk/verify.sh --full| to regenerate the five
+histograms, all six \(R_0(b)\) files and the seven lower-bound runs.
+This also checks the tails and replays Remark~\ref{rem:pla}.
+
+The version 2 profile certificates and evaluator are at
+\url{https://github.com/fortunto2/romanoff-c45/tree/v1.5.0/certs/pbk-v2}.
+From that directory, run the following command with the path to a
+clean checkout of the earlier release.
+\begin{verbatim}
+bash rs/replay.sh /path/to/romanoff-c45-v1.4.0
+\end{verbatim}
+The script checks the controls and witnesses before evaluating the
+ten profile bounds.
+
+\section*{Use of AI}
+Under the author's direction, Claude Code (Anthropic) helped design,
+code and run the computations and checks. GPT-6.3 Astra (OpenAI) via
+Codex helped develop the profile argument, write the evaluator, fix
+the verifier and generator and draft this revision. Separate Claude
+and GPT agents reviewed the derivation and code. The author takes
+responsibility for the content.
+
+\section*{Acknowledgements}
+We thank A.~LaVerdi and S.~Planitzer, whose work this note builds on and compares with, and T.~S.~Tomar, whose formulation of the
+lower-bound method we adapt.
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+\end{document}
