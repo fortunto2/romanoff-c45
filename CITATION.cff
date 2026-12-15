@@ -76,3 +76,131 @@ references:
     version: "2"
     doi: "10.5281/zenodo.25206022"
     year: 2026
+  - type: software
+    title: Romanoff upper density below 0.489481743486002 (v1.0.0)
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/romanoff-c45/releases/tag/v1.0.0
+  - type: software
+    title: Romanoff upper bound with 60 primes (v1.1.0)
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/romanoff-c45/releases/tag/v1.1.0
+    doi: 10.5281/zenodo.24860395
+  - type: software
+    title: Romanoff upper density below 0.48926165 (v1.2.0)
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/romanoff-c45/releases/tag/v1.2.0
+    doi: 10.5281/zenodo.25157165
+  - type: software
+    title: Romanoff lower density at least 0.11140885 and enclosure of R₀ (v1.3.0)
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/romanoff-c45/releases/tag/v1.3.0
+  - type: software
+    title: '45a, lower side: replay of Tomar''s and Giraudin''s lower bounds for Romanoff''s constant'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-lower-verify-tomar-giraudin
+  - type: software
+    title: 'SuperDuperComputer: a job pool for exact search on the computers a family already owns'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/superdupercomputer
+    doi: 10.5281/zenodo.25141248
+  - type: software
+    title: '45a: Romanoff''s constant, upper bound C₄₅ < 0.48926165'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-romanoff-upper
+  - type: software
+    title: 'Upper density of the integers p + 2^k in Lean 4: the covering-obstruction bound, its shift model, and exact base-profile averaging'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/romanoff-profile-lean/tree/v1.1.1
+    version: v1.1.1
+    doi: 10.5281/zenodo.25238124
+  - type: article
+    title: 'Densities of primes plus sparse sequences: a survey of bounds and their computational evidence'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    doi: 10.5281/zenodo.25238236
+  - type: software
+    title: 45a · Romanoff survey arithmetic
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/discovery-lab-results/tree/45a-romanoff-survey-v1/results/45a-romanoff-survey
+  - type: software
+    title: '45a: Romanoff''s constant, upper density of odd p + 2ᵏ in Lean'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-romanoff-profile-lean
+  - type: software
+    title: 'Discovery Lab: verified results'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/discovery-lab-results
+  - type: report
+    title: 'Six independent replays of recent machine-assisted bounds: Erdős #757, diagonal Ramsey and Romanoff’s constant'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    doi: 10.5281/zenodo.25156945
+  - type: software
+    title: '45a: independent verification of A. LaVerdi''s C₄₅ < 0.48935468'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-verify-laverdi
+  - type: software
+    title: '45a: independent verification of InfinitySpeed''s C₄₅ < 0.489355130049283'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-verify-infinityspeed
+  - type: software
+    title: Two-sided density certificates for five bases (v1.4.0)
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/romanoff-c45/releases/tag/v1.4.0
+    doi: 10.5281/zenodo.25184684
+  - type: software
+    title: Profile replay for the five general-base upper bounds (v1.5.0)
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/romanoff-c45/releases/tag/v1.5.0
+  - type: software
+    title: '45a: Density bounds for p + bᵏ with b = 3, 5, 6, 7, 10'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-pbk-bounds
+  - type: software
+    title: Finite profile theorems for general-base Romanoff obstructions (Lean 4)
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    url: https://github.com/fortunto2/pbk-profile-lean/tree/v1.0.1
+    version: v1.0.1
+    doi: 10.5281/zenodo.25238122
+  - type: article
+    title: 'Romanoff''s constant: new upper and lower bounds and a rigorous enclosure of R_0'
+    authors:
+    - family-names: Salavatov
+      given-names: Rustam
+    doi: 10.5281/zenodo.25206004

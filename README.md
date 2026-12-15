@@ -48,6 +48,33 @@ S = 0.48935511642713151… < 0.489355130049283.
 
 The 54-prime bound is in [Tao's table](https://teorth.github.io/optimizationproblems/constants/45a.html) as [S2026] since 1 Dec 2026 (PR #290, merged through #480). How it was found: https://rustman.org/wiki/math-autoresearch-competitions/
 
+<!-- related-works:start -->
+## Related works
+
+- Formally verified in Lean 4: [romanoff-profile-lean v1.1.1](https://github.com/fortunto2/romanoff-profile-lean/tree/v1.1.1), [doi:10.5281/zenodo.25238124](https://doi.org/10.5281/zenodo.25238124), Palomar submission pending — the single-prime reduction and the 0.4925 example. The 0.48926165 evaluation is outside the proof. [v1.1.0 archive](https://doi.org/10.5281/zenodo.25238125)
+- Formally verified in Lean 4: [pbk-profile-lean v1.0.1](https://github.com/fortunto2/pbk-profile-lean/tree/v1.0.1), [doi:10.5281/zenodo.25238122](https://doi.org/10.5281/zenodo.25238122), Palomar submission pending — the finite part of Theorem 1, Theorem 2 and Lemma 3 for general bases. Numerical density bounds are outside the proof. [v1.0.0 archive](https://doi.org/10.5281/zenodo.25238123)
+- Romanoff upper density below 0.489481743486002 (v1.0.0) (release) — [GitHub](https://github.com/fortunto2/romanoff-c45/releases/tag/v1.0.0)
+- Romanoff upper bound with 60 primes (v1.1.0) (release) — [DOI 10.5281/zenodo.24860395](https://doi.org/10.5281/zenodo.24860395) · [GitHub](https://github.com/fortunto2/romanoff-c45/releases/tag/v1.1.0)
+- Romanoff upper density below 0.48926165 (v1.2.0) (release) — [DOI 10.5281/zenodo.25157165](https://doi.org/10.5281/zenodo.25157165) · [GitHub](https://github.com/fortunto2/romanoff-c45/releases/tag/v1.2.0)
+- Romanoff lower density at least 0.11140885 and enclosure of R₀ (v1.3.0) (release) — [GitHub](https://github.com/fortunto2/romanoff-c45/releases/tag/v1.3.0)
+- 45a, lower side: replay of Tomar's and Giraudin's lower bounds for Romanoff's constant (verification) — [GitHub](https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-lower-verify-tomar-giraudin)
+- Romanoff’s constant and general-base density certificates (software) — [DOI 10.5281/zenodo.24796676](https://doi.org/10.5281/zenodo.24796676) · [GitHub](https://github.com/fortunto2/romanoff-c45)
+- SuperDuperComputer: a job pool for exact search on the computers a family already owns (tool) — [DOI 10.5281/zenodo.25141248](https://doi.org/10.5281/zenodo.25141248) · [GitHub](https://github.com/fortunto2/superdupercomputer)
+- 45a: Romanoff's constant, upper bound C₄₅ < 0.48926165 (verification) — [GitHub](https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-romanoff-upper)
+- Upper and lower bounds for the density of the integers p+b^k for b=3,5,6,7,10 (note) — [DOI 10.5281/zenodo.25206022](https://doi.org/10.5281/zenodo.25206022)
+- Densities of primes plus sparse sequences: a survey of bounds and their computational evidence (paper) — [DOI 10.5281/zenodo.25238236](https://doi.org/10.5281/zenodo.25238236)
+- 45a · Romanoff survey arithmetic (verification) — [GitHub](https://github.com/fortunto2/discovery-lab-results/tree/45a-romanoff-survey-v1/results/45a-romanoff-survey)
+- 45a: Romanoff's constant, upper density of odd p + 2ᵏ in Lean (verification) — [GitHub](https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-romanoff-profile-lean)
+- Discovery Lab: verified results (tool) — [GitHub](https://github.com/fortunto2/discovery-lab-results)
+- Six independent replays of recent machine-assisted bounds: Erdős #757, diagonal Ramsey and Romanoff’s constant (note) — [DOI 10.5281/zenodo.25156945](https://doi.org/10.5281/zenodo.25156945)
+- 45a: independent verification of A. LaVerdi's C₄₅ < 0.48935468 (verification) — [GitHub](https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-verify-laverdi)
+- 45a: independent verification of InfinitySpeed's C₄₅ < 0.489355130049283 (verification) — [GitHub](https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-verify-infinityspeed)
+- Two-sided density certificates for five bases (v1.4.0) (release) — [DOI 10.5281/zenodo.25184684](https://doi.org/10.5281/zenodo.25184684) · [GitHub](https://github.com/fortunto2/romanoff-c45/releases/tag/v1.4.0)
+- Profile replay for the five general-base upper bounds (v1.5.0) (release) — [GitHub](https://github.com/fortunto2/romanoff-c45/releases/tag/v1.5.0)
+- 45a: Density bounds for p + bᵏ with b = 3, 5, 6, 7, 10 (verification) — [GitHub](https://github.com/fortunto2/discovery-lab-results/tree/main/results/45a-pbk-bounds)
+- Romanoff's constant: new upper and lower bounds and a rigorous enclosure of R_0 (paper) — [DOI 10.5281/zenodo.25206004](https://doi.org/10.5281/zenodo.25206004) · [Hexagon 2612.02030](https://hexagonmath.org/abs/2612.02030)
+<!-- related-works:end -->
+
 ## Citations
 
 - R. Salavatov, *Romanoff's constant: new upper and lower bounds and a rigorous enclosure of R₀*, [doi:10.5281/zenodo.25206004](https://doi.org/10.5281/zenodo.25206004), also [hexagon:2612.02030](https://hexagonmath.org/2612.02030).
