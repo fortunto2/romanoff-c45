@@ -1,10 +1,10 @@
-# Romanoff's constant (C₄₅) — upper density < 0.48926165 and lower density ≥ 0.11140885
+# Romanoff's constant (C₄₅) — upper density < 0.4892527 and lower density ≥ 0.11140885
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24796676.svg)](https://doi.org/10.5281/zenodo.24796676)
 
 All our results and verifications, one verify script each: https://github.com/fortunto2/discovery-lab-results
 
-**Latest: C₄₅ < 0.48926165** ([certs/c45-51-profile](certs/c45-51-profile)), see the table.
+**Latest: C₄₅ < 0.4892527** ([certs/c45-phase](certs/c45-phase), v1.6.0): the phase corrections of Tiruviluamala and Wright on our c45-51-profile surrogate, with a tighter per-bin enclosure of the Jensen gap. Previous: C₄₅ < 0.48926165 ([certs/c45-51-profile](certs/c45-51-profile)).
 
 **Other bases.** We count all integers p + b^k (p prime, k ≥ 0) among all positive integers.
 The [v1.5.0 certificates](certs/pbk-v2) give upper densities strictly below
@@ -38,9 +38,13 @@ S = 0.48943934150033801424898548473662841367116705104822… (numerator and denom
 | 0.489356157186869 | D. N. Giraudin, [hexagon:2611.00570v1](https://hexagonmath.org/2611.00570v1): averaging lemma, all odd primes < 200 000 added to Patankar's 59-prime certificate |
 | 0.489355130049283 | InfinitySpeed, [#1](https://github.com/fortunto2/romanoff-c45/issues/1): Giraudin's lemma on this repository's 35-prime histogram, all odd primes < 10⁶ ([code](https://github.com/InfinitySpeed/mathematical-results-2026-12-06/tree/cdfbb47227a2d7391900378d2e9a9f3fc0e83513/romanoff-density)); independently checked here |
 | 0.48935468 | A. LaVerdi, [LaV2026](https://github.com/alexanderlvdi/verified-results/tree/fbfaaf3b7cd3bfb419db6e7885b531a00d528b8b/23-romanoff-constant-c45) (in Tao's table since 7 Dec 2026): this repository's 35-prime histogram, 21,270 primes, translation-orbit joint Jensen averaging for mixed-order groups; independently checked here ([checks/laverdi-r8](checks/laverdi-r8), S ≤ 0.48935465445623648) |
-| **0.48926165** | this repository, [certs/c45-51-profile](certs/c45-51-profile): we average 400 units from the augmented LaVerdi construction against the exact profile of the 51-prime base modulo 4 (S ≤ 0.489261643730) |
+| 0.48926165 | this repository, [certs/c45-51-profile](certs/c45-51-profile): we average 400 units from the augmented LaVerdi construction against the exact profile of the 51-prime base modulo 4 (S ≤ 0.489261643730) |
+| 0.489260965 | D. Wright, [NW2026-45a](https://github.com/d3lefts/d3lefts/tree/2c10cea5223bed07558be949e71786132634d935/research/optimization-constants/2026-12-16/45a): conditional mod-8 refinement of the c45-51-profile surrogate; Tao 45a |
+| 0.4892559 | N. Tiruviluamala, [romanoff-c45a-mod48](https://github.com/theslyprofessor/romanoff-c45a-mod48/tree/3b2855faa900a8fd67a4d424e6ec7018dc132981) (#990): phase of 331 mod 12 and 673 mod 48 on the c45-51-profile surrogate; its claim confirmed here with our own code (different enclosure, [certs/c45-phase](certs/c45-phase)) |
+| 0.489253455114 | D. Wright, [#996](https://github.com/teorth/optimizationproblems/pull/996): adds the joint event (331 and 673 both active) |
+| **0.4892527** | this repository, [certs/c45-phase](certs/c45-phase): the same three events with a tighter per-bin enclosure of the Jensen gap (C₄₅ ≤ 0.489252652370) |
 
-The three rows above the last are not from this repository. The last row keeps each unit's shift exact mod gcd(D, 4) against the base survivors' law by r mod 4 and averages only the rest (method, certificate and checks in `certs/c45-51-profile`, code in `profile/`). Giraudin's averaging lemma lets primes of any order of 2
+The rows by other authors are marked by name. The 0.48926165 row keeps each unit's shift exact mod gcd(D, 4) against the base survivors' law by r mod 4 and averages only the rest (method, certificate and checks in `certs/c45-51-profile`, code in `profile/`). Giraudin's averaging lemma lets primes of any order of 2
 outside the base enter the bound; InfinitySpeed applied it to the 35-prime base histogram of the 60-prime certificate
 (sha256 `faeb3840…c046`). We reproduced their value from their generator, and also with a separate
 implementation (own sieve, orders, units and grid, exact rational final sum), which gives
